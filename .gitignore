@@ -20,4 +20,4 @@ build/
 
 # Operating system
 .DS_Store
-Thumbs.db
+Thumbs.dbgit push -u origin maingit remote add origin https://github.com/USERNAME/MSG-Attendance.git
