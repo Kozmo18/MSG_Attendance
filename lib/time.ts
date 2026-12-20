@@ -1,4 +1,4 @@
-﻿export const TZ = "Africa/Khartoum";
+export const TZ = "Africa/Khartoum";
 // Khartoum is UTC+2 all year (no DST).
 const OFFSET = "+02:00";
 
@@ -7,12 +7,12 @@ export function todayKhartoum(): string {
 }
 
 export function fmtTime(ts?: string | null): string {
-  if (!ts) return "â€”";
+  if (!ts) return "—";
   return new Intl.DateTimeFormat("en-GB", { timeZone: TZ, hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date(ts));
 }
 
 export function fmtDateTime(ts?: string | null): string {
-  if (!ts) return "â€”";
+  if (!ts) return "—";
   return new Intl.DateTimeFormat("en-GB", { timeZone: TZ, day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date(ts));
 }
 

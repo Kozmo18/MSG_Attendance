@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useActionState, useState } from "react";
 import { assignTeam, changeRole, createUser, inviteUser, newLink, removeTeam, setUserActive, updateProfile } from "@/app/actions/admin";
@@ -133,12 +133,12 @@ export function UserRow({ user, teams, lastSeen }: { user: U; teams: { id: numbe
           {user.teams.length === 0 && <span className="text-amber-700">none assigned (cannot see any team yet)</span>}
           {user.teams.map((t) => (
             <form key={t.id} action={removeTeam} className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-1">
-              <input type="hidden" name="id" value={t.id} />{t.name}<button aria-label={`Remove ${t.name}`} className="text-slate-400 hover:text-red-600">Ã—</button>
+              <input type="hidden" name="id" value={t.id} />{t.name}<button aria-label={`Remove ${t.name}`} className="text-slate-400 hover:text-red-600">×</button>
             </form>
           ))}
           <form action={teamAction} className="inline-flex items-center gap-1">
             <input type="hidden" name="user_id" value={user.id} />
-            <select name="team_id" defaultValue="" aria-label="Add team" className="rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs"><option value="" disabled>Add teamâ€¦</option>{teams.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}</select>
+            <select name="team_id" defaultValue="" aria-label="Add team" className="rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs"><option value="" disabled>Add team…</option>{teams.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}</select>
             <SubmitButton className={btnGhost}>Add</SubmitButton>
           </form>
         </div>

@@ -1,4 +1,4 @@
-﻿import { requireUser } from "@/lib/auth";
+import { requireUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { PageTitle } from "@/components/page-title";
 import { Card, Empty, QueryError, Stat, StatusBadge } from "@/components/ui";
@@ -60,9 +60,9 @@ export default async function DashboardPage() {
       {err && <QueryError message={err} />}
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {canSeeGate && <Stat label="Inside now" value={insideRows.length} hint="Employees, visitors and contractors on site" />}
-        <Stat label="Present today" value={count("present")} hint={`of ${emp.count ?? "â€”"} active employees`} />
+        <Stat label="Present today" value={count("present")} hint={`of ${emp.count ?? "—"} active employees`} />
         <Stat label="Need review" value={count("incomplete")} hint="Incomplete scan sequences" />
-        <Stat label="Overtime today" value={fmtMinutes(overtime)} hint={isFriday(today) ? "Paid at 2Ã—" : "Above 8 h, paid at 1.5Ã—"} />
+        <Stat label="Overtime today" value={fmtMinutes(overtime)} hint={isFriday(today) ? "Paid at 2×" : "Above 8 h, paid at 1.5×"} />
       </div>
 
       {typeof pending.count === "number" && pending.count > 0 && (
