@@ -1,4 +1,4 @@
-export const TZ = "Africa/Khartoum";
+﻿export const TZ = "Africa/Khartoum";
 // Khartoum is UTC+2 all year (no DST).
 const OFFSET = "+02:00";
 
@@ -7,12 +7,12 @@ export function todayKhartoum(): string {
 }
 
 export function fmtTime(ts?: string | null): string {
-  if (!ts) return "—";
+  if (!ts) return "â€”";
   return new Intl.DateTimeFormat("en-GB", { timeZone: TZ, hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date(ts));
 }
 
 export function fmtDateTime(ts?: string | null): string {
-  if (!ts) return "—";
+  if (!ts) return "â€”";
   return new Intl.DateTimeFormat("en-GB", { timeZone: TZ, day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date(ts));
 }
 
@@ -78,11 +78,8 @@ export const STALE_HOURS = 30;           // must match app.max_session_length() 
 export const AMBIGUOUS_FROM_HOURS = 14;  // normal shift + overtime; beyond this the gate asks IN or OUT
 export function isStale(sinceIso: string): boolean { return Date.now() - new Date(sinceIso).getTime() > STALE_HOURS * 3600_000; }
 export function khartoumDay(iso: string): string { return new Intl.DateTimeFormat("en-CA", { timeZone: TZ }).format(new Date(iso)); }
-<<<<<<< HEAD
 
 export function shortDay(date: string): string {
   return new Intl.DateTimeFormat("en-GB", { timeZone: "UTC", weekday: "short", day: "2-digit" }).format(new Date(`${date}T00:00:00Z`));
 }
 export function dayNumber(date: string): string { return String(Number(date.slice(8, 10))); }
-=======
->>>>>>> d328ae022601ce40b31a090d1ad3ceff9f517666

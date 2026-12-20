@@ -1,13 +1,9 @@
-import { requireUser } from "@/lib/auth";
+﻿import { requireUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { PageTitle } from "@/components/page-title";
 import { Card, Empty, QueryError, Stat, StatusBadge } from "@/components/ui";
-<<<<<<< HEAD
 import { addDays, dayNumber, fmtDateTime, fmtMinutes, fmtTime, isFriday, isStale, paidMinutes, shortDay, todayKhartoum } from "@/lib/time";
 import { Donut, HBars, StackedBars, STATUS_COLORS } from "@/components/charts";
-=======
-import { fmtDateTime, fmtMinutes, fmtTime, isFriday, isStale, todayKhartoum } from "@/lib/time";
->>>>>>> d328ae022601ce40b31a090d1ad3ceff9f517666
 import type { AttendanceStatus } from "@/lib/types";
 import Link from "next/link";
 
@@ -17,13 +13,9 @@ export default async function DashboardPage() {
   const today = todayKhartoum();
   const canSeeGate = role !== "supervisor";
 
-<<<<<<< HEAD
   const weekStart = addDays(today, -6);
   const monthStart = `${today.slice(0, 7)}-01`;
   const [emp, daily, inside, pending, pendingCorr, week, month] = await Promise.all([
-=======
-  const [emp, daily, inside, pending, pendingCorr] = await Promise.all([
->>>>>>> d328ae022601ce40b31a090d1ad3ceff9f517666
     supabase.from("employees").select("code", { count: "exact", head: true }).eq("active", true),
     supabase.from("attendance_daily").select("employee_code,attendance_status,first_in,last_out,overtime_minutes,overtime_rate_multiplier,employees(name)").eq("work_date", today),
     canSeeGate ? supabase.from("inside_now").select("code,kind,name,role_or_institution,since").order("since", { ascending: false }) : Promise.resolve({ data: null, error: null }),
@@ -33,7 +25,6 @@ export default async function DashboardPage() {
     ["system_admin", "hr_admin"].includes(role)
       ? supabase.from("attendance_correction_requests").select("id", { count: "exact", head: true }).eq("review_status", "pending")
       : Promise.resolve({ count: null, error: null }),
-<<<<<<< HEAD
     supabase.from("attendance_daily").select("work_date,attendance_status").gte("work_date", weekStart).lte("work_date", today).range(0, 4999),
     supabase.from("attendance_daily").select("employee_code,overtime_minutes,overtime_rate_multiplier,employees(name)").gte("work_date", monthStart).gt("overtime_minutes", 0).range(0, 4999),
   ]);
@@ -55,10 +46,6 @@ export default async function DashboardPage() {
   const topOt = [...otByEmp.values()].sort((a, b) => b.paid - a.paid).slice(0, 6)
     .map((o) => ({ label: o.name, values: { paid: Math.round((o.paid / 60) * 10) / 10 } }));
 
-=======
-  ]);
-
->>>>>>> d328ae022601ce40b31a090d1ad3ceff9f517666
   const rows = (daily.data ?? []) as unknown as { employee_code: string; attendance_status: AttendanceStatus; first_in: string | null; last_out: string | null; overtime_minutes: number; employees: { name: string } | null }[];
   const count = (s: AttendanceStatus) => rows.filter((r) => r.attendance_status === s).length;
   const overtime = rows.reduce((a, r) => a + r.overtime_minutes, 0);
@@ -73,9 +60,9 @@ export default async function DashboardPage() {
       {err && <QueryError message={err} />}
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {canSeeGate && <Stat label="Inside now" value={insideRows.length} hint="Employees, visitors and contractors on site" />}
-        <Stat label="Present today" value={count("present")} hint={`of ${emp.count ?? "—"} active employees`} />
+        <Stat label="Present today" value={count("present")} hint={`of ${emp.count ?? "â€”"} active employees`} />
         <Stat label="Need review" value={count("incomplete")} hint="Incomplete scan sequences" />
-        <Stat label="Overtime today" value={fmtMinutes(overtime)} hint={isFriday(today) ? "Paid at 2×" : "Above 8 h, paid at 1.5×"} />
+        <Stat label="Overtime today" value={fmtMinutes(overtime)} hint={isFriday(today) ? "Paid at 2Ã—" : "Above 8 h, paid at 1.5Ã—"} />
       </div>
 
       {typeof pending.count === "number" && pending.count > 0 && (
@@ -104,7 +91,6 @@ export default async function DashboardPage() {
         </Link>
       )}
 
-<<<<<<< HEAD
       <div className="mt-6 grid gap-6 lg:grid-cols-[2fr_1fr]">
         <Card title="Attendance, last 7 days">
           <div className="p-5">
@@ -139,8 +125,6 @@ export default async function DashboardPage() {
         </div>
       </Card>
 
-=======
->>>>>>> d328ae022601ce40b31a090d1ad3ceff9f517666
       <div className="mt-6 grid gap-6 lg:grid-cols-2">
         {canSeeGate && (
           <Card title="On site now">

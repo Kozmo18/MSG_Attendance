@@ -1,16 +1,11 @@
-import Link from "next/link";
+﻿import Link from "next/link";
 import { requireUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { PageTitle } from "@/components/page-title";
 import { btnGhost, Card, Denied, Empty, QueryError, Stat, StatusBadge, tdCls, thCls } from "@/components/ui";
-<<<<<<< HEAD
 import { currentMonth, dayNumber, fmtDate, fmtDateTime, fmtMinutes, fmtTime, isValidMonth, leaveDays, monthBounds, monthLabel, paidMinutes, shiftMonth, todayKhartoum } from "@/lib/time";
 import type { DailyRow } from "@/lib/types";
 import { StackedBars, STATUS_COLORS } from "@/components/charts";
-=======
-import { currentMonth, fmtDate, fmtDateTime, fmtMinutes, fmtTime, isValidMonth, leaveDays, monthBounds, monthLabel, paidMinutes, shiftMonth, todayKhartoum } from "@/lib/time";
-import type { DailyRow } from "@/lib/types";
->>>>>>> d328ae022601ce40b31a090d1ad3ceff9f517666
 
 export default async function EmployeeProfile({ params, searchParams }: { params: Promise<{ code: string }>; searchParams: Promise<{ m?: string }> }) {
   const { role } = await requireUser();
@@ -56,24 +51,21 @@ export default async function EmployeeProfile({ params, searchParams }: { params
   const thisYear = (leaves.data ?? []).filter((l) => l.start_date.startsWith(year));
   const annualDays = thisYear.filter((l) => l.leave_type === "holiday").reduce((a, l) => a + leaveDays(l.start_date, l.end_date), 0);
   const sickDays = thisYear.filter((l) => l.leave_type === "sick_leave").reduce((a, l) => a + leaveDays(l.start_date, l.end_date), 0);
-<<<<<<< HEAD
   const hoursBars = [...rows].filter((r) => r.worked_minutes > 0).sort((a, b) => a.work_date.localeCompare(b.work_date))
     .map((r) => ({ label: dayNumber(r.work_date), title: r.work_date, values: { regular: Math.round((r.regular_minutes / 60) * 10) / 10, overtime: Math.round((r.overtime_minutes / 60) * 10) / 10 } }));
-=======
->>>>>>> d328ae022601ce40b31a090d1ad3ceff9f517666
   const err = daily.error?.message ?? scans.error?.message ?? leaves.error?.message;
 
   return (
     <>
-      <PageTitle title={emp.name} description={`${emp.code} · ${emp.role || "No position"}`}>
-        <Link className={btnGhost} href="/employees">← Directory</Link>
+      <PageTitle title={emp.name} description={`${emp.code} Â· ${emp.role || "No position"}`}>
+        <Link className={btnGhost} href="/employees">â† Directory</Link>
       </PageTitle>
       {err && <QueryError message={err} />}
 
       <div className="grid gap-4 lg:grid-cols-3">
         <Card title="Employee">
           <dl className="space-y-3 p-5 text-sm">
-            {[["Employee ID", emp.code], ["Full name", emp.name], ["Job title", emp.role || "—"], ["Team", team?.teams?.name ?? "Unassigned"], ["Department", team?.teams?.departments?.name ?? "—"], ["Status", emp.active ? "Active" : "Inactive"], ["Registered", fmtDate(emp.created_at.slice(0, 10))]].map(([k, v]) => (
+            {[["Employee ID", emp.code], ["Full name", emp.name], ["Job title", emp.role || "â€”"], ["Team", team?.teams?.name ?? "Unassigned"], ["Department", team?.teams?.departments?.name ?? "â€”"], ["Status", emp.active ? "Active" : "Inactive"], ["Registered", fmtDate(emp.created_at.slice(0, 10))]].map(([k, v]) => (
               <div key={k} className="flex justify-between gap-4"><dt className="text-slate-500">{k}</dt><dd dir="auto" className="font-medium text-slate-800">{v}</dd></div>
             ))}
             {scans.data && <div className="flex justify-between gap-4"><dt className="text-slate-500">Gate now</dt><dd className={`font-medium ${inside ? "text-emerald-700" : "text-slate-700"}`}>{latest ? (inside ? `Inside since ${fmtTime(latest.scanned_at)}` : `Left at ${fmtTime(latest.scanned_at)}`) : "No scans yet"}</dd></div>}
@@ -83,11 +75,10 @@ export default async function EmployeeProfile({ params, searchParams }: { params
           <Stat label="Working hours" value={fmtMinutes(worked)} hint={monthLabel(month)} />
           <Stat label="Regular hours" value={fmtMinutes(regular)} hint="Up to 8 h per day" />
           <Stat label="Overtime hours" value={fmtMinutes(overtime)} hint="Actual overtime worked" />
-          <Stat label="Paid overtime hours" value={fmtMinutes(paid)} hint="Overtime × 1.5 (Friday × 2)" />
+          <Stat label="Paid overtime hours" value={fmtMinutes(paid)} hint="Overtime Ã— 1.5 (Friday Ã— 2)" />
         </div>
       </div>
 
-<<<<<<< HEAD
       <Card title={`Hours per day, ${monthLabel(month)}`} className="mt-6">
         <div className="p-5">
           {hoursBars.length === 0 ? <Empty>No worked hours this month.</Empty> : (
@@ -98,12 +89,10 @@ export default async function EmployeeProfile({ params, searchParams }: { params
         </div>
       </Card>
 
-=======
->>>>>>> d328ae022601ce40b31a090d1ad3ceff9f517666
       <Card title={`Attendance, ${monthLabel(month)}`} className="mt-6" action={
         <div className="flex items-center gap-2 text-sm">
-          <Link className={btnGhost} href={`/employees/${code}?m=${shiftMonth(month, -1)}`} aria-label="Previous month">‹</Link>
-          <Link className={btnGhost} href={`/employees/${code}?m=${shiftMonth(month, 1)}`} aria-label="Next month">›</Link>
+          <Link className={btnGhost} href={`/employees/${code}?m=${shiftMonth(month, -1)}`} aria-label="Previous month">â€¹</Link>
+          <Link className={btnGhost} href={`/employees/${code}?m=${shiftMonth(month, 1)}`} aria-label="Next month">â€º</Link>
         </div>}>
         {rows.length === 0 ? <Empty>No attendance records this month.</Empty> : (
           <div className="overflow-x-auto"><table className="w-full">
@@ -112,8 +101,8 @@ export default async function EmployeeProfile({ params, searchParams }: { params
               {rows.map((r) => (
                 <tr key={r.id}><td className={`${tdCls} num`}>{fmtDate(r.work_date)}</td><td className={tdCls}><StatusBadge status={r.attendance_status} /></td>
                   <td className={`${tdCls} num`}>{fmtTime(r.first_in)}</td><td className={`${tdCls} num`}>{fmtTime(r.last_out)}</td><td className={`${tdCls} num`}>{fmtMinutes(r.worked_minutes)}</td>
-                  <td className={`${tdCls} num`}>{fmtMinutes(r.regular_minutes)}</td><td className={`${tdCls} num`}>{r.overtime_minutes ? fmtMinutes(r.overtime_minutes) : "—"}</td>
-                  <td className={`${tdCls} num`}>{r.overtime_minutes ? fmtMinutes(paidMinutes(r.overtime_minutes, r.overtime_rate_multiplier)) : "—"}</td></tr>
+                  <td className={`${tdCls} num`}>{fmtMinutes(r.regular_minutes)}</td><td className={`${tdCls} num`}>{r.overtime_minutes ? fmtMinutes(r.overtime_minutes) : "â€”"}</td>
+                  <td className={`${tdCls} num`}>{r.overtime_minutes ? fmtMinutes(paidMinutes(r.overtime_minutes, r.overtime_rate_multiplier)) : "â€”"}</td></tr>
               ))}
             </tbody></table></div>
         )}
@@ -123,8 +112,8 @@ export default async function EmployeeProfile({ params, searchParams }: { params
         <Card title={`Leave history (${year}: ${annualDays} annual days, ${sickDays} sick days)`}>
           {(leaves.data ?? []).length === 0 && (requests.data ?? []).length === 0 ? <Empty>No leave recorded.</Empty> : (
             <ul className="divide-y divide-slate-100">
-              {(requests.data ?? []).map((r) => <li key={`r${r.id}`} className="px-5 py-3 text-sm"><p className="num text-slate-800">{r.start_date} → {r.end_date} <span className="ml-2 text-amber-700">Annual leave, pending approval</span></p><p className="text-xs text-slate-500">{r.reason}</p></li>)}
-              {(leaves.data ?? []).map((l) => <li key={l.id} className="px-5 py-3 text-sm"><p className="num text-slate-800">{l.start_date} → {l.end_date} <span className="ml-2 text-slate-500">{l.leave_type === "sick_leave" ? "Sick leave" : "Annual leave"}</span></p>{l.reason && <p className="text-xs text-slate-500">{l.reason}</p>}</li>)}
+              {(requests.data ?? []).map((r) => <li key={`r${r.id}`} className="px-5 py-3 text-sm"><p className="num text-slate-800">{r.start_date} â†’ {r.end_date} <span className="ml-2 text-amber-700">Annual leave, pending approval</span></p><p className="text-xs text-slate-500">{r.reason}</p></li>)}
+              {(leaves.data ?? []).map((l) => <li key={l.id} className="px-5 py-3 text-sm"><p className="num text-slate-800">{l.start_date} â†’ {l.end_date} <span className="ml-2 text-slate-500">{l.leave_type === "sick_leave" ? "Sick leave" : "Annual leave"}</span></p>{l.reason && <p className="text-xs text-slate-500">{l.reason}</p>}</li>)}
             </ul>
           )}
         </Card>
@@ -142,7 +131,7 @@ export default async function EmployeeProfile({ params, searchParams }: { params
       {isHr && (adj.data ?? []).length > 0 && (
         <Card title="HR corrections" className="mt-6">
           <ul className="divide-y divide-slate-100">
-            {(adj.data ?? []).map((a) => <li key={a.id} className="px-5 py-3 text-sm"><p className="text-slate-800"><span className="num">{a.work_date}</span> · {a.field_name.replace("_", " ")}: <span className="num text-slate-500">{a.old_value ?? "—"}</span> → <span className="num font-medium">{a.new_value}</span></p><p className="text-xs text-slate-500">{a.reason} · {fmtDateTime(a.created_at)}</p></li>)}
+            {(adj.data ?? []).map((a) => <li key={a.id} className="px-5 py-3 text-sm"><p className="text-slate-800"><span className="num">{a.work_date}</span> Â· {a.field_name.replace("_", " ")}: <span className="num text-slate-500">{a.old_value ?? "â€”"}</span> â†’ <span className="num font-medium">{a.new_value}</span></p><p className="text-xs text-slate-500">{a.reason} Â· {fmtDateTime(a.created_at)}</p></li>)}
           </ul>
         </Card>
       )}

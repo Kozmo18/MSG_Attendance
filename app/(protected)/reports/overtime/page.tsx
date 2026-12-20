@@ -1,19 +1,13 @@
-import Link from "next/link";
+﻿import Link from "next/link";
 import { requireUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { PageTitle } from "@/components/page-title";
 import { ReportTabs } from "@/components/report-tabs";
 import { btnGhost, Card, Denied, Empty, inputCls, QueryError, Stat, tdCls, thCls } from "@/components/ui";
-<<<<<<< HEAD
 import { currentMonth, dayNumber, fmtDate, fmtMinutes, fmtTime, hours, isValidMonth, monthBounds, monthLabel, paidMinutes, shiftMonth } from "@/lib/time";
 import type { DailyRow } from "@/lib/types";
 import { CsvButton } from "../csv-button";
 import { HBars, StackedBars, STATUS_COLORS } from "@/components/charts";
-=======
-import { currentMonth, fmtDate, fmtMinutes, fmtTime, hours, isValidMonth, monthBounds, monthLabel, paidMinutes, shiftMonth } from "@/lib/time";
-import type { DailyRow } from "@/lib/types";
-import { CsvButton } from "../csv-button";
->>>>>>> d328ae022601ce40b31a090d1ad3ceff9f517666
 
 export default async function OvertimePage({ searchParams }: { searchParams: Promise<{ m?: string; emp?: string }> }) {
   const { role } = await requireUser();
@@ -40,7 +34,6 @@ export default async function OvertimePage({ searchParams }: { searchParams: Pro
   const totalOt = totals.reduce((a, t) => a + t.overtime, 0);
   const totalPaid = totals.reduce((a, t) => a + t.paid, 0);
   const error = emps.error?.message ?? ot.error?.message;
-<<<<<<< HEAD
   const h1 = (m: number) => Math.round((m / 60) * 10) / 10;
   const topRows = totals.slice(0, 12).map((t) => ({ label: names.get(t.code) ?? t.code, values: { paid: h1(t.paid) } }));
   const byDay = new Map<string, { overtime: number; paid: number }>();
@@ -50,31 +43,28 @@ export default async function OvertimePage({ searchParams }: { searchParams: Pro
     byDay.set(r.work_date, cur);
   }
   const dayBars = [...byDay.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([d, v]) => ({ label: dayNumber(d), title: d, values: { overtime: h1(v.overtime) } }));
-=======
->>>>>>> d328ae022601ce40b31a090d1ad3ceff9f517666
 
   return (
     <>
       <ReportTabs active="overtime" />
-      <PageTitle title="Overtime report" description={`${monthLabel(month)}. Overtime above 8 h is paid at 1.5×; Friday hours at 2×.`} />
+      <PageTitle title="Overtime report" description={`${monthLabel(month)}. Overtime above 8 h is paid at 1.5Ã—; Friday hours at 2Ã—.`} />
       {error && <QueryError message={error} />}
 
       <form className="mb-5 flex flex-wrap items-end gap-2">
-        <Link className={btnGhost} href={`/reports/overtime?m=${shiftMonth(month, -1)}${emp ? `&emp=${emp}` : ""}`} aria-label="Previous month">‹</Link>
+        <Link className={btnGhost} href={`/reports/overtime?m=${shiftMonth(month, -1)}${emp ? `&emp=${emp}` : ""}`} aria-label="Previous month">â€¹</Link>
         <label className="text-xs font-medium text-slate-600">Month<input type="month" name="m" defaultValue={month} max={currentMonth()} className={inputCls} /></label>
         <label className="text-xs font-medium text-slate-600">Employee
           <select name="emp" defaultValue={emp} className={inputCls}><option value="">All employees</option>{(emps.data ?? []).map((e) => <option key={e.code} value={e.code}>{e.name} ({e.code})</option>)}</select></label>
         <button className={btnGhost}>Apply</button>
-        <Link className={btnGhost} href={`/reports/overtime?m=${shiftMonth(month, 1)}${emp ? `&emp=${emp}` : ""}`} aria-label="Next month">›</Link>
+        <Link className={btnGhost} href={`/reports/overtime?m=${shiftMonth(month, 1)}${emp ? `&emp=${emp}` : ""}`} aria-label="Next month">â€º</Link>
       </form>
 
       <div className="grid gap-4 sm:grid-cols-3">
         <Stat label="Employees with overtime" value={totals.length} />
         <Stat label="Overtime hours" value={fmtMinutes(totalOt)} />
-        <Stat label="Paid overtime hours" value={fmtMinutes(totalPaid)} hint="Overtime × rate" />
+        <Stat label="Paid overtime hours" value={fmtMinutes(totalPaid)} hint="Overtime Ã— rate" />
       </div>
 
-<<<<<<< HEAD
       <div className="mt-6 grid gap-6 lg:grid-cols-2">
         <Card title="Paid overtime hours per employee (top 12)">
           <div className="p-5">
@@ -92,8 +82,6 @@ export default async function OvertimePage({ searchParams }: { searchParams: Pro
         </Card>
       </div>
 
-=======
->>>>>>> d328ae022601ce40b31a090d1ad3ceff9f517666
       <Card title="Total per employee" className="mt-6" action={<CsvButton filename={`overtime_totals_${month}.csv`} header={["Code", "Name", "Days with overtime", "Overtime hours", "Paid overtime hours"]} rows={totals.map((t) => [t.code, names.get(t.code) ?? "", t.days, hours(t.overtime), hours(t.paid)])} />}>
         {totals.length === 0 ? <Empty>No overtime recorded for this selection.</Empty> : (
           <div className="overflow-x-auto"><table className="w-full">
@@ -115,7 +103,7 @@ export default async function OvertimePage({ searchParams }: { searchParams: Pro
               {records.map((r) => (
                 <tr key={r.id}><td className={`${tdCls} num`}>{fmtDate(r.work_date)}</td><td className={tdCls} dir="auto">{names.get(r.employee_code) ?? r.employee_code}</td>
                   <td className={`${tdCls} num`}>{fmtTime(r.first_in)}</td><td className={`${tdCls} num`}>{fmtTime(r.last_out)}</td><td className={`${tdCls} num`}>{fmtMinutes(r.regular_minutes)}</td>
-                  <td className={`${tdCls} num`}>{fmtMinutes(r.overtime_minutes)}</td><td className={`${tdCls} num`}>×{r.overtime_rate_multiplier}</td><td className={`${tdCls} num font-semibold`}>{fmtMinutes(paidMinutes(r.overtime_minutes, r.overtime_rate_multiplier))}</td></tr>
+                  <td className={`${tdCls} num`}>{fmtMinutes(r.overtime_minutes)}</td><td className={`${tdCls} num`}>Ã—{r.overtime_rate_multiplier}</td><td className={`${tdCls} num font-semibold`}>{fmtMinutes(paidMinutes(r.overtime_minutes, r.overtime_rate_multiplier))}</td></tr>
               ))}
             </tbody></table></div>
         )}
