@@ -3,9 +3,14 @@ import { requireUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { PageTitle } from "@/components/page-title";
 import { btnGhost, Card, Denied, Empty, QueryError, Stat, StatusBadge, tdCls, thCls } from "@/components/ui";
+<<<<<<< HEAD
 import { currentMonth, dayNumber, fmtDate, fmtDateTime, fmtMinutes, fmtTime, isValidMonth, leaveDays, monthBounds, monthLabel, paidMinutes, shiftMonth, todayKhartoum } from "@/lib/time";
 import type { DailyRow } from "@/lib/types";
 import { StackedBars, STATUS_COLORS } from "@/components/charts";
+=======
+import { currentMonth, fmtDate, fmtDateTime, fmtMinutes, fmtTime, isValidMonth, leaveDays, monthBounds, monthLabel, paidMinutes, shiftMonth, todayKhartoum } from "@/lib/time";
+import type { DailyRow } from "@/lib/types";
+>>>>>>> d328ae022601ce40b31a090d1ad3ceff9f517666
 
 export default async function EmployeeProfile({ params, searchParams }: { params: Promise<{ code: string }>; searchParams: Promise<{ m?: string }> }) {
   const { role } = await requireUser();
@@ -51,8 +56,11 @@ export default async function EmployeeProfile({ params, searchParams }: { params
   const thisYear = (leaves.data ?? []).filter((l) => l.start_date.startsWith(year));
   const annualDays = thisYear.filter((l) => l.leave_type === "holiday").reduce((a, l) => a + leaveDays(l.start_date, l.end_date), 0);
   const sickDays = thisYear.filter((l) => l.leave_type === "sick_leave").reduce((a, l) => a + leaveDays(l.start_date, l.end_date), 0);
+<<<<<<< HEAD
   const hoursBars = [...rows].filter((r) => r.worked_minutes > 0).sort((a, b) => a.work_date.localeCompare(b.work_date))
     .map((r) => ({ label: dayNumber(r.work_date), title: r.work_date, values: { regular: Math.round((r.regular_minutes / 60) * 10) / 10, overtime: Math.round((r.overtime_minutes / 60) * 10) / 10 } }));
+=======
+>>>>>>> d328ae022601ce40b31a090d1ad3ceff9f517666
   const err = daily.error?.message ?? scans.error?.message ?? leaves.error?.message;
 
   return (
@@ -79,6 +87,7 @@ export default async function EmployeeProfile({ params, searchParams }: { params
         </div>
       </div>
 
+<<<<<<< HEAD
       <Card title={`Hours per day, ${monthLabel(month)}`} className="mt-6">
         <div className="p-5">
           {hoursBars.length === 0 ? <Empty>No worked hours this month.</Empty> : (
@@ -89,6 +98,8 @@ export default async function EmployeeProfile({ params, searchParams }: { params
         </div>
       </Card>
 
+=======
+>>>>>>> d328ae022601ce40b31a090d1ad3ceff9f517666
       <Card title={`Attendance, ${monthLabel(month)}`} className="mt-6" action={
         <div className="flex items-center gap-2 text-sm">
           <Link className={btnGhost} href={`/employees/${code}?m=${shiftMonth(month, -1)}`} aria-label="Previous month">‹</Link>

@@ -160,6 +160,7 @@ export async function createUser(_p: ActionState, form: FormData): Promise<Actio
   revalidatePath("/users");
   return { ok: true, message: `Account created for ${full_name}. Give them this email and the temporary password. They will be asked to choose their own password the first time they sign in.` };
 }
+<<<<<<< HEAD
 
 export async function updateProfile(_p: ActionState, form: FormData): Promise<ActionState> {
   try { await guard(); } catch (e) { return { ok: false, message: (e as Error).message }; }
@@ -176,3 +177,5 @@ export async function updateProfile(_p: ActionState, form: FormData): Promise<Ac
   revalidatePath("/users");
   return { ok: true, message: "Name updated." };
 }
+=======
+>>>>>>> d328ae022601ce40b31a090d1ad3ceff9f517666

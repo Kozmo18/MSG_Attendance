@@ -13,7 +13,11 @@ const roleLabels: Record<AppRole, string> = {
   gatekeeper: "Gatekeeper",
 };
 
+<<<<<<< HEAD
 export function AppShell({ children, role, email, name }: { children: React.ReactNode; role: AppRole; email: string; name?: string }) {
+=======
+export function AppShell({ children, role, email }: { children: React.ReactNode; role: AppRole; email: string }) {
+>>>>>>> d328ae022601ce40b31a090d1ad3ceff9f517666
   const items = navigation.filter((item) => item.roles.includes(role));
   return (
     <div className="min-h-screen md:flex">
@@ -24,8 +28,12 @@ export function AppShell({ children, role, email, name }: { children: React.Reac
         </div>
         <div className="px-3 pb-4"><NavLinks items={items} /></div>
         <div className="mt-auto border-t border-slate-100 p-4">
+<<<<<<< HEAD
           {name && <p dir="auto" className="px-2 text-sm font-semibold text-slate-900">{name}</p>}
           <p className="px-2 text-xs font-medium text-slate-600">{roleLabels[role]}</p>
+=======
+          <p className="px-2 text-xs font-semibold text-slate-700">{roleLabels[role]}</p>
+>>>>>>> d328ae022601ce40b31a090d1ad3ceff9f517666
           <p className="mb-2 truncate px-2 text-xs text-slate-500" dir="ltr">{email}</p>
           <LogoutButton />
         </div>

@@ -1,7 +1,11 @@
 "use client";
 
 import { useActionState, useState } from "react";
+<<<<<<< HEAD
 import { assignTeam, changeRole, createUser, inviteUser, newLink, removeTeam, setUserActive, updateProfile } from "@/app/actions/admin";
+=======
+import { assignTeam, changeRole, createUser, inviteUser, newLink, removeTeam, setUserActive } from "@/app/actions/admin";
+>>>>>>> d328ae022601ce40b31a090d1ad3ceff9f517666
 import { FormMessage, SubmitButton } from "@/components/form-bits";
 import { btnGhost, Card, inputCls } from "@/components/ui";
 import type { ActionState } from "@/lib/types";
@@ -80,7 +84,10 @@ export function UserRow({ user, teams, lastSeen }: { user: U; teams: { id: numbe
   const [activeState, activeAction] = useActionState(setUserActive, null);
   const [linkState, linkAction] = useActionState(newLink, null);
   const [teamState, teamAction] = useActionState(assignTeam, null);
+<<<<<<< HEAD
   const [profileState, profileAction] = useActionState(updateProfile, null);
+=======
+>>>>>>> d328ae022601ce40b31a090d1ad3ceff9f517666
   const locked = user.role === "system_admin";
   const tone = user.status === "Active" ? "text-emerald-700" : user.status === "Invited" ? "text-amber-700" : "text-red-700";
 
@@ -94,6 +101,7 @@ export function UserRow({ user, teams, lastSeen }: { user: U; teams: { id: numbe
         <div className="text-right text-xs"><p className={`font-semibold ${tone}`}>{user.status}</p><p className="text-slate-400">Last sign-in: {lastSeen}</p></div>
       </div>
 
+<<<<<<< HEAD
       <details className="text-xs">
         <summary className="cursor-pointer text-blue-700 hover:underline">Edit display name</summary>
         <form action={profileAction} className="mt-2 flex flex-wrap items-center gap-2">
@@ -105,6 +113,8 @@ export function UserRow({ user, teams, lastSeen }: { user: U; teams: { id: numbe
         <div className="mt-1"><FormMessage state={profileState} /></div>
       </details>
 
+=======
+>>>>>>> d328ae022601ce40b31a090d1ad3ceff9f517666
       {locked ? <p className="text-xs text-slate-500">System Administrator: managed outside this page.</p> : (
         <div className="flex flex-wrap items-center gap-2">
           <form action={roleAction} className="flex items-center gap-1">

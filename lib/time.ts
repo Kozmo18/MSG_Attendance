@@ -78,8 +78,11 @@ export const STALE_HOURS = 30;           // must match app.max_session_length() 
 export const AMBIGUOUS_FROM_HOURS = 14;  // normal shift + overtime; beyond this the gate asks IN or OUT
 export function isStale(sinceIso: string): boolean { return Date.now() - new Date(sinceIso).getTime() > STALE_HOURS * 3600_000; }
 export function khartoumDay(iso: string): string { return new Intl.DateTimeFormat("en-CA", { timeZone: TZ }).format(new Date(iso)); }
+<<<<<<< HEAD
 
 export function shortDay(date: string): string {
   return new Intl.DateTimeFormat("en-GB", { timeZone: "UTC", weekday: "short", day: "2-digit" }).format(new Date(`${date}T00:00:00Z`));
 }
 export function dayNumber(date: string): string { return String(Number(date.slice(8, 10))); }
+=======
+>>>>>>> d328ae022601ce40b31a090d1ad3ceff9f517666

@@ -2,9 +2,14 @@ import { requireUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { PageTitle } from "@/components/page-title";
 import { btnGhost, Card, Denied, Empty, inputCls, QueryError, StatusBadge, tdCls, thCls } from "@/components/ui";
+<<<<<<< HEAD
 import { addDays, currentMonth, dayNumber, fmtMinutes, fmtTime, isFriday, isValidDate, isValidMonth, monthBounds, monthLabel, paidMinutes, shiftMonth, todayKhartoum } from "@/lib/time";
 import { ReportTabs } from "@/components/report-tabs";
 import { HBars, StackedBars, STATUS_COLORS } from "@/components/charts";
+=======
+import { addDays, currentMonth, fmtMinutes, fmtTime, isFriday, isValidDate, isValidMonth, monthBounds, monthLabel, paidMinutes, shiftMonth, todayKhartoum } from "@/lib/time";
+import { ReportTabs } from "@/components/report-tabs";
+>>>>>>> d328ae022601ce40b31a090d1ad3ceff9f517666
 import Link from "next/link";
 import type { DailyRow } from "@/lib/types";
 import { CsvButton } from "./csv-button";
@@ -45,6 +50,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
     const paid = mine.reduce((a, r) => a + paidMinutes(r.overtime_minutes, r.overtime_rate_multiplier), 0);
     return { code: e.code, name: e.name, present: n("present"), incomplete: n("incomplete"), absent: n("absent"), sick: n("sick_leave"), holiday: n("holiday"), regular, otNormal, otFriday, paid };
   });
+<<<<<<< HEAD
   const hoursRows = summary
     .map((s) => ({ label: s.name, values: { regular: Math.round((s.regular / 60) * 10) / 10, overtime: Math.round(((s.otNormal + s.otFriday) / 60) * 10) / 10 } }))
     .filter((r) => r.values.regular + r.values.overtime > 0)
@@ -57,6 +63,8 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
     const n = (...st: string[]) => mine.filter((r) => st.includes(r.attendance_status)).length;
     return { label: dayNumber(d), title: d, values: { present: n("present"), incomplete: n("incomplete"), absent: n("absent"), leave: n("sick_leave", "holiday") } };
   });
+=======
+>>>>>>> d328ae022601ce40b31a090d1ad3ceff9f517666
   const csvRows = summary.map((s) => [s.code, s.name, s.present, s.incomplete, s.absent, s.sick, s.holiday, (s.regular / 60).toFixed(2), (s.otNormal / 60).toFixed(2), (s.otFriday / 60).toFixed(2), (s.paid / 60).toFixed(2)]);
 
   const friRows = new Map(((fri.data ?? []) as DailyRow[]).map((r) => [r.employee_code, r]));
@@ -68,6 +76,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
       <PageTitle title="Reports" description="Working hours, overtime and absences from verified attendance records." />
       {error && <QueryError message={error} />}
 
+<<<<<<< HEAD
       <div className="mb-6 grid gap-6 lg:grid-cols-2">
         <Card title={`Attendance by day, ${monthLabel(month)}`}>
           <div className="p-5">
@@ -92,6 +101,8 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
         </Card>
       </div>
 
+=======
+>>>>>>> d328ae022601ce40b31a090d1ad3ceff9f517666
       <Card title={`Summary, ${monthLabel(month)}`} action={<CsvButton filename={`attendance_${month}${emp ? `_${emp}` : ""}.csv`} header={["Code", "Name", "Present", "Incomplete", "Absent", "Sick leave", "Holiday", "Regular hours", "Overtime hours (1.5x)", "Friday overtime hours (2x)", "Paid overtime hours"]} rows={csvRows} />}>
         <form className="flex flex-wrap items-end gap-2 border-b border-slate-100 p-4">
           <Link className={btnGhost} href={`/reports?m=${shiftMonth(month, -1)}${emp ? `&emp=${emp}` : ""}`} aria-label="Previous month">‹</Link>
