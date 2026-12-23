@@ -5,7 +5,6 @@ import { PageTitle } from "@/components/page-title";
 import { btnGhost, Card, Denied, Empty, QueryError, Stat, StatusBadge, tdCls, thCls } from "@/components/ui";
 import { currentMonth, dayNumber, fmtDate, fmtDateTime, fmtMinutes, fmtTime, isValidMonth, leaveDays, monthBounds, monthLabel, paidMinutes, shiftMonth, todayKhartoum } from "@/lib/time";
 import type { DailyRow } from "@/lib/types";
-import { AdjustForm, RecordForm } from "../../leave/manage/forms";
 import { StackedBars, STATUS_COLORS } from "@/components/charts";
 
 export default async function EmployeeProfile({ params, searchParams }: { params: Promise<{ code: string }>; searchParams: Promise<{ m?: string }> }) {
@@ -21,7 +20,7 @@ export default async function EmployeeProfile({ params, searchParams }: { params
   const supabase = await createClient();
   // RLS decides what this role can see: HR sees everyone, supervisors only their team members.
   const { data: emp, error } = await supabase.from("employees")
-    .select("code,name,role,active,created_at,joining_date,employment_status,team_members(assigned_from,assigned_until,teams(name,departments(name)))").eq("code", code).maybeSingle();
+    .select("code,name,role,active,created_at,team_members(assigned_from,assigned_until,teams(name,departments(name)))").eq("code", code).maybeSingle();
 
   if (error) return <QueryError message={error.message} />;
   if (!emp) {
@@ -32,11 +31,6 @@ export default async function EmployeeProfile({ params, searchParams }: { params
       </>
     );
   }
-
-  const [balance, ledger] = await Promise.all([
-    supabase.from("leave_balances").select("annual_balance,annual_used_this_year,sick_taken_this_year").eq("employee_code", code).maybeSingle(),
-    supabase.from("leave_transactions").select("id,leave_type,kind,days,period,reason").eq("employee_code", code).order("created_at", { ascending: false }).limit(30),
-  ]);
 
   const [daily, scans, leaves, requests, adj] = await Promise.all([
     supabase.from("attendance_daily").select("*").eq("employee_code", code).gte("work_date", first).lte("work_date", last).order("work_date", { ascending: false }),
@@ -71,7 +65,7 @@ export default async function EmployeeProfile({ params, searchParams }: { params
       <div className="grid gap-4 lg:grid-cols-3">
         <Card title="Employee">
           <dl className="space-y-3 p-5 text-sm">
-            {[["Employee ID", emp.code], ["Full name", emp.name], ["Job title", emp.role || "—"], ["Team", team?.teams?.name ?? "Unassigned"], ["Department", team?.teams?.departments?.name ?? "—"], ["Status", emp.employment_status === "suspended" ? "Suspended" : emp.employment_status === "resigned" ? "Resigned" : emp.active ? "Active" : "Inactive"], ["Joined", emp.joining_date ? fmtDate(emp.joining_date) : "Not set"], ["Registered", fmtDate(emp.created_at.slice(0, 10))]].map(([k, v]) => (
+            {[["Employee ID", emp.code], ["Full name", emp.name], ["Job title", emp.role || "—"], ["Team", team?.teams?.name ?? "Unassigned"], ["Department", team?.teams?.departments?.name ?? "—"], ["Status", emp.active ? "Active" : "Inactive"], ["Registered", fmtDate(emp.created_at.slice(0, 10))]].map(([k, v]) => (
               <div key={k} className="flex justify-between gap-4"><dt className="text-slate-500">{k}</dt><dd dir="auto" className="font-medium text-slate-800">{v}</dd></div>
             ))}
             {scans.data && <div className="flex justify-between gap-4"><dt className="text-slate-500">Gate now</dt><dd className={`font-medium ${inside ? "text-emerald-700" : "text-slate-700"}`}>{latest ? (inside ? `Inside since ${fmtTime(latest.scanned_at)}` : `Left at ${fmtTime(latest.scanned_at)}`) : "No scans yet"}</dd></div>}
@@ -83,24 +77,6 @@ export default async function EmployeeProfile({ params, searchParams }: { params
           <Stat label="Overtime hours" value={fmtMinutes(overtime)} hint="Actual overtime worked" />
           <Stat label="Paid overtime hours" value={fmtMinutes(paid)} hint="Overtime × 1.5 (Friday × 2)" />
         </div>
-      </div>
-
-      <div className="mt-6 grid grid-cols-3 gap-4">
-        <Stat label="Annual leave left" value={Number(balance.data?.annual_balance ?? 0)} hint="days" />
-        <Stat label="Annual used" value={Number(balance.data?.annual_used_this_year ?? 0)} hint={`days in ${year}`} />
-        <Stat label="Sick taken" value={Number(balance.data?.sick_taken_this_year ?? 0)} hint={`days in ${year}`} />
-      </div>
-
-      <div className="mt-6 grid gap-6 lg:grid-cols-3">
-        {isHr && <Card title="Edit record" className="h-fit"><RecordForm key={`${emp.name}|${emp.role}|${emp.joining_date}|${emp.employment_status}|${emp.active}`} emp={emp} /></Card>}
-        {isHr && <Card title="Adjust leave balance" className="h-fit"><AdjustForm code={code} /></Card>}
-        <Card title="Leave balance history" className="h-fit">
-          {(ledger.data ?? []).length === 0 ? <Empty>No leave movements yet.</Empty> : (
-            <ul className="max-h-96 divide-y divide-slate-100 overflow-y-auto">
-              {(ledger.data ?? []).map((t) => <li key={t.id} className="px-5 py-2 text-sm text-slate-700"><span className="num font-semibold">{Number(t.days) > 0 ? "+" : ""}{Number(t.days)}</span> {t.leave_type}, {t.kind.replace("_", " ")}, <span className="num">{t.period}</span>{t.reason && <p className="text-xs text-slate-500">{t.reason}</p>}</li>)}
-            </ul>
-          )}
-        </Card>
       </div>
 
       <Card title={`Hours per day, ${monthLabel(month)}`} className="mt-6">

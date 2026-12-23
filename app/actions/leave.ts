@@ -17,10 +17,9 @@ export async function submitHolidayRequest(_prev: ActionState, form: FormData): 
   if (!employee_code || !team_id) return { ok: false, message: "Choose an employee." };
   if (!isValidDate(start_date) || !isValidDate(end_date) || end_date < start_date) return { ok: false, message: "Check the date range." };
   if (!reason) return { ok: false, message: "A reason is required." };
-  const leave_type = form.get("leave_type") === "sick_leave" ? "sick_leave" : "holiday";
 
   const supabase = await createClient();
-  const { error } = await supabase.from("holiday_requests").insert({ employee_code, team_id, start_date, end_date, reason, leave_type });
+  const { error } = await supabase.from("holiday_requests").insert({ employee_code, team_id, start_date, end_date, reason });
   if (error) return { ok: false, message: error.code === "42501" ? "Not allowed: the employee must be in your team for the whole period." : error.message };
   revalidatePath("/leave");
   return { ok: true, message: "Request submitted to HR." };
