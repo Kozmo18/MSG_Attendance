@@ -18,6 +18,8 @@ export default async function AttendancePage({ searchParams }: { searchParams: P
   const canRequest = role === "supervisor";
 
   const supabase = await createClient();
+  const snaps = await supabase.from("attendance_snapshots").select("employee_code,classification,late_minutes").eq("work_date", date);
+  const late = new Map((snaps.data ?? []).filter((s) => s.classification === "late").map((s) => [s.employee_code, s.late_minutes]));
   const [emps, daily, adj] = await Promise.all([
     supabase.from("employees").select("code,name,role").eq("active", true).order("code"),
     supabase.from("attendance_daily").select("*").eq("work_date", date),
@@ -56,7 +58,7 @@ export default async function AttendancePage({ searchParams }: { searchParams: P
                   return (
                     <tr key={e.code}>
                       <td className={tdCls}><Link href={`/employees/${e.code}`} dir="auto" className="font-medium text-slate-800 hover:underline">{e.name}</Link><span className="num ml-2 text-xs text-slate-400">{e.code}</span></td>
-                      <td className={tdCls}><StatusBadge status={r && r.attendance_status === "present" && !r.last_out && r.first_in && isStale(r.first_in) ? "incomplete" : (r?.attendance_status ?? noRecordStatus)} /></td>
+                      <td className={tdCls}><StatusBadge status={r && r.attendance_status === "present" && !r.last_out && r.first_in && isStale(r.first_in) ? "incomplete" : (r?.attendance_status ?? noRecordStatus)} />{late.has(e.code) && <span className="ml-2 text-xs font-semibold text-amber-700">Late {late.get(e.code)} min</span>}</td>
                       <td className={`${tdCls} num`}>{fmtTime(r?.first_in)}</td>
                       <td className={`${tdCls} num`}>{fmtTime(r?.last_out)}</td>
                       <td className={`${tdCls} num`}>{r ? fmtMinutes(r.worked_minutes) : "—"}</td>

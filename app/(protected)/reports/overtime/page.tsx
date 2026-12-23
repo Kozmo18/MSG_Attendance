@@ -47,7 +47,7 @@ export default async function OvertimePage({ searchParams }: { searchParams: Pro
   return (
     <>
       <ReportTabs active="overtime" />
-      <PageTitle title="Overtime report" description={`${monthLabel(month)}. Overtime above 8 h is paid at 1.5×; Friday hours at 2×.`} />
+      <PageTitle title="Overtime report" description={`${monthLabel(month)}. Overtime above 8 h is paid at 1.5×; Friday and official holiday hours at 2×.`} />
       {error && <QueryError message={error} />}
 
       <form className="mb-5 flex flex-wrap items-end gap-2">

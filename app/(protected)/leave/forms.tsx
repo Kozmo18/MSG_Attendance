@@ -12,13 +12,15 @@ export function HolidayRequestForm({ options }: { options: Opt[] }) {
   const [code, setCode] = useState("");
   const team = options.find((o) => o.code === code)?.team_id ?? "";
   return (
-    <Card title="Request annual leave" className="h-fit">
+    <Card title="Request leave" className="h-fit">
       <form action={action} className="space-y-3 p-5">
         <input type="hidden" name="team_id" value={team} />
         <label className="block text-xs font-medium text-slate-600">Employee
           <select name="employee_code" required value={code} onChange={(e) => setCode(e.target.value)} className={inputCls}>
             <option value="">Choose…</option>{options.map((o) => <option key={o.code} value={o.code}>{o.name} ({o.code})</option>)}
           </select></label>
+        <label className="block text-xs font-medium text-slate-600">Leave type
+          <select name="leave_type" className={inputCls}><option value="holiday">Annual leave</option><option value="sick_leave">Sick leave</option></select></label>
         <div className="grid grid-cols-2 gap-2">
           <label className="block text-xs font-medium text-slate-600">From<input type="date" name="start_date" required className={inputCls} /></label>
           <label className="block text-xs font-medium text-slate-600">To<input type="date" name="end_date" required className={inputCls} /></label>
