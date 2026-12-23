@@ -4,6 +4,7 @@ export type NavItem = { label: string; href: string; icon: string; roles: readon
 
 export const navigation: readonly NavItem[] = [
   { label: "Overview", href: "/dashboard", icon: "gauge", roles: ["system_admin", "hr_admin", "supervisor", "gatekeeper"] },
+  { label: "My team", href: "/supervisor", icon: "users", roles: ["system_admin", "hr_admin", "supervisor"] },
   { label: "Scan station", href: "/scan", icon: "scan", roles: ["system_admin", "gatekeeper"] },
   { label: "Attendance", href: "/attendance", icon: "clipboard", roles: ["system_admin", "hr_admin", "supervisor"] },
   { label: "Corrections", href: "/corrections", icon: "edit", roles: ["system_admin", "hr_admin", "supervisor"] },
