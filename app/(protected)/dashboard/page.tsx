@@ -11,6 +11,39 @@ export default async function DashboardPage() {
   const { role } = await requireUser();
   const supabase = await createClient();
   const today = todayKhartoum();
+
+  // The gate only needs to know who is inside and since when.
+  if (role === "gatekeeper") {
+    const { data, error } = await supabase.from("inside_now").select("code,kind,name,since").order("since", { ascending: false });
+    const list = data ?? [];
+    const groups = [
+      { title: "Inside now", rows: list.filter((r) => !isStale(r.since)), empty: "Nobody is inside." },
+      { title: "No sign-out recorded", rows: list.filter((r) => isStale(r.since)), empty: "" },
+    ];
+    return (
+      <>
+        <PageTitle title="Inside now" description={`${groups[0].rows.length} on site`} />
+        {error && <QueryError message={error.message} />}
+        <div className="space-y-6">
+          {groups.filter((g) => g.rows.length > 0 || g.empty).map((g) => (
+            <Card key={g.title} title={`${g.title} (${g.rows.length})`}>
+              {g.rows.length === 0 ? <Empty>{g.empty}</Empty> : (
+                <ul className="divide-y divide-slate-100">
+                  {g.rows.map((r) => (
+                    <li key={`${r.kind}-${r.code}`} className="flex items-center justify-between gap-3 px-5 py-3 text-sm">
+                      <span><span dir="auto" className="font-medium text-slate-800">{r.name}</span><span className="ml-2 text-xs text-slate-400">{r.kind}</span></span>
+                      <span className="num whitespace-nowrap text-slate-600">since {fmtDateTime(r.since)}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </Card>
+          ))}
+        </div>
+      </>
+    );
+  }
+
   const canSeeGate = role !== "supervisor";
 
   const weekStart = addDays(today, -6);
@@ -28,6 +61,22 @@ export default async function DashboardPage() {
     supabase.from("attendance_daily").select("work_date,attendance_status").gte("work_date", weekStart).lte("work_date", today).range(0, 4999),
     supabase.from("attendance_daily").select("employee_code,overtime_minutes,overtime_rate_multiplier,employees(name)").gte("work_date", monthStart).gt("overtime_minutes", 0).range(0, 4999),
   ]);
+
+  const [missed, away] = await Promise.all([
+    supabase.from("attendance_daily").select("employee_code,work_date,first_in,employees(name)").gte("work_date", weekStart).lt("work_date", today).not("first_in", "is", null).is("last_out", null).order("work_date", { ascending: false }),
+    supabase.from("employee_leaves").select("id,leave_type,end_date,employees(name)").lte("start_date", today).gte("end_date", today),
+  ]);
+  const isHr = ["system_admin", "hr_admin"].includes(role);
+  const actions = [
+    { label: "Today's attendance", href: "/attendance" },
+    { label: "My team", href: "/supervisor" },
+    { label: "Request leave", href: "/leave" },
+    ...(isHr ? [{ label: "HR dashboard", href: "/hr" }, { label: "PDF reports", href: "/reports/pdf" }, { label: "Holidays", href: "/leave/manage" }] : []),
+  ];
+  const lists = [
+    { title: "Missed sign-out, last 7 days", empty: "No missed sign-outs.", rows: ((missed.data ?? []) as unknown as { employee_code: string; work_date: string; first_in: string; employees: { name: string } | null }[]).map((r) => ({ key: `${r.employee_code}${r.work_date}`, name: r.employees?.name ?? r.employee_code, note: `In ${fmtDateTime(r.first_in)}` })) },
+    { title: "On leave today", empty: "Nobody is on leave.", rows: ((away.data ?? []) as unknown as { id: number; leave_type: string; end_date: string; employees: { name: string } | null }[]).map((r) => ({ key: String(r.id), name: r.employees?.name ?? "Employee", note: `${r.leave_type === "sick_leave" ? "Sick" : "Annual"}, until ${r.end_date}` })) },
+  ];
 
   // Chart data
   const weekDays = Array.from({ length: 7 }, (_, i) => addDays(weekStart, i));
@@ -58,6 +107,20 @@ export default async function DashboardPage() {
     <>
       <PageTitle title="Overview" description={isFriday(today) ? "Friday: all attendance counts as overtime; no absences are generated." : "Today at the factory."} />
       {err && <QueryError message={err} />}
+      <div className="mb-4 flex flex-wrap gap-2">
+        {actions.map((a) => <Link key={a.href} href={a.href} className="rounded-full border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:border-blue-600 hover:text-blue-700">{a.label}</Link>)}
+      </div>
+      <div className="mb-6 grid gap-6 lg:grid-cols-2">
+        {lists.map((l) => (
+          <Card key={l.title} title={`${l.title} (${l.rows.length})`}>
+            {l.rows.length === 0 ? <Empty>{l.empty}</Empty> : (
+              <ul className="max-h-56 divide-y divide-slate-100 overflow-y-auto">
+                {l.rows.map((r) => <li key={r.key} className="flex justify-between gap-3 px-5 py-2.5 text-sm"><span dir="auto" className="font-medium text-slate-800">{r.name}</span><span className="num text-slate-500">{r.note}</span></li>)}
+              </ul>
+            )}
+          </Card>
+        ))}
+      </div>
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {canSeeGate && <Stat label="Inside now" value={insideRows.length} hint="Employees, visitors and contractors on site" />}
         <Stat label="Present today" value={count("present")} hint={`of ${emp.count ?? "—"} active employees`} />

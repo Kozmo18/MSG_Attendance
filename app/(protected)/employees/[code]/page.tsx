@@ -5,6 +5,7 @@ import { PageTitle } from "@/components/page-title";
 import { btnGhost, Card, Denied, Empty, QueryError, Stat, StatusBadge, tdCls, thCls } from "@/components/ui";
 import { currentMonth, dayNumber, fmtDate, fmtDateTime, fmtMinutes, fmtTime, isValidMonth, leaveDays, monthBounds, monthLabel, paidMinutes, shiftMonth, todayKhartoum } from "@/lib/time";
 import type { DailyRow } from "@/lib/types";
+import { MonthCalendar } from "@/components/month-calendar";
 import { AdjustForm, RecordForm } from "../../leave/manage/forms";
 import { StackedBars, STATUS_COLORS } from "@/components/charts";
 
@@ -36,6 +37,11 @@ export default async function EmployeeProfile({ params, searchParams }: { params
   const [balance, ledger] = await Promise.all([
     supabase.from("leave_balances").select("annual_balance,annual_used_this_year,sick_taken_this_year").eq("employee_code", code).maybeSingle(),
     supabase.from("leave_transactions").select("id,leave_type,kind,days,period,reason").eq("employee_code", code).order("created_at", { ascending: false }).limit(30),
+  ]);
+
+  const [snaps, holidays] = await Promise.all([
+    supabase.from("attendance_snapshots").select("work_date").eq("employee_code", code).eq("classification", "late").gte("work_date", first).lte("work_date", last),
+    supabase.from("official_holidays").select("holiday_date").gte("holiday_date", first).lte("holiday_date", last),
   ]);
 
   const [daily, scans, leaves, requests, adj] = await Promise.all([
@@ -102,6 +108,9 @@ export default async function EmployeeProfile({ params, searchParams }: { params
           )}
         </Card>
       </div>
+
+      <MonthCalendar code={code} month={month} first={first} last={last} days={rows}
+        late={(snaps.data ?? []).map((s) => s.work_date)} holidays={(holidays.data ?? []).map((h) => h.holiday_date)} />
 
       <Card title={`Hours per day, ${monthLabel(month)}`} className="mt-6">
         <div className="p-5">

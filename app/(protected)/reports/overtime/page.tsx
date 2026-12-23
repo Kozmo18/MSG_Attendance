@@ -2,7 +2,6 @@ import Link from "next/link";
 import { requireUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { PageTitle } from "@/components/page-title";
-import { ReportTabs } from "@/components/report-tabs";
 import { btnGhost, Card, Denied, Empty, inputCls, QueryError, Stat, tdCls, thCls } from "@/components/ui";
 import { currentMonth, dayNumber, fmtDate, fmtMinutes, fmtTime, hours, isValidMonth, monthBounds, monthLabel, paidMinutes, shiftMonth } from "@/lib/time";
 import type { DailyRow } from "@/lib/types";
@@ -46,7 +45,6 @@ export default async function OvertimePage({ searchParams }: { searchParams: Pro
 
   return (
     <>
-      <ReportTabs active="overtime" />
       <PageTitle title="Overtime report" description={`${monthLabel(month)}. Overtime above 8 h is paid at 1.5×; Friday and official holiday hours at 2×.`} />
       {error && <QueryError message={error} />}
 

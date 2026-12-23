@@ -3,7 +3,6 @@ import { createClient } from "@/lib/supabase/server";
 import { PageTitle } from "@/components/page-title";
 import { btnGhost, Card, Denied, Empty, inputCls, QueryError, StatusBadge, tdCls, thCls } from "@/components/ui";
 import { addDays, currentMonth, dayNumber, fmtMinutes, fmtTime, isFriday, isValidDate, isValidMonth, monthBounds, monthLabel, paidMinutes, shiftMonth, todayKhartoum } from "@/lib/time";
-import { ReportTabs } from "@/components/report-tabs";
 import { HBars, StackedBars, STATUS_COLORS } from "@/components/charts";
 import Link from "next/link";
 import type { DailyRow } from "@/lib/types";
@@ -64,7 +63,6 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
 
   return (
     <>
-      <ReportTabs active="summary" />
       <PageTitle title="Reports" description="Working hours, overtime and absences from verified attendance records." />
       {error && <QueryError message={error} />}
 
