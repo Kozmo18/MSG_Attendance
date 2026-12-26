@@ -1,3 +1,5 @@
+import { getLang } from "@/lib/i18n-server";
+import { LangProvider } from "@/components/lang";
 import type { Metadata } from "next";
 import { IBM_Plex_Sans, IBM_Plex_Sans_Arabic } from "next/font/google";
 import "./globals.css";
@@ -10,10 +12,11 @@ export const metadata: Metadata = {
   description: "MSG Food Factory attendance management system",
 };
 
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  const lang = await getLang();
   return (
-    <html lang="en">
-      <body className={`${sans.variable} ${arabic.className}`}>{children}</body>
+    <html lang={lang} dir={lang === "ar" ? "rtl" : "ltr"}>
+      <body className={`${sans.variable} ${arabic.className}`}><LangProvider lang={lang}>{children}</LangProvider></body>
     </html>
   );
 }

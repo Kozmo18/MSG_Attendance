@@ -2,7 +2,7 @@ import type { AttendanceStatus } from "@/lib/types";
 
 export function Card({ title, children, className = "", action }: { title?: string; children: React.ReactNode; className?: string; action?: React.ReactNode }) {
   return (
-    <section className={`rounded-xl border border-slate-200 bg-white ${className}`}>
+    <section className={`rounded-2xl border border-slate-200 bg-white shadow-sm ${className}`}>
       {title && (
         <div className="flex items-center justify-between border-b border-slate-100 px-5 py-3">
           <h2 className="text-sm font-semibold text-slate-800">{title}</h2>{action}
@@ -34,10 +34,10 @@ export function StatusBadge({ status }: { status: AttendanceStatus | "none" | "n
 
 export function Stat({ label, value, hint }: { label: string; value: React.ReactNode; hint?: string }) {
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-5">
+    <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
       <p className="text-sm text-slate-500">{label}</p>
-      <p className="num mt-2 text-3xl font-bold text-slate-900">{value}</p>
-      {hint && <p className="mt-1 text-xs text-slate-400">{hint}</p>}
+      <p className="num mt-2 text-2xl font-semibold text-slate-900">{value}</p>
+      {hint && <p className="mt-1 text-xs text-slate-500">{hint}</p>}
     </div>
   );
 }
@@ -54,8 +54,8 @@ export function QueryError({ message }: { message: string }) {
   return <p role="alert" className="rounded-lg bg-red-50 p-4 text-sm text-red-700">Could not load data: {message}</p>;
 }
 
-export const inputCls = "w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100";
-export const btnCls = "inline-flex items-center justify-center gap-2 rounded-lg bg-blue-700 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-800 disabled:opacity-60";
-export const btnGhost = "inline-flex items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-60";
-export const thCls = "px-4 py-2.5 text-left text-xs font-semibold text-slate-500";
+export const inputCls = "w-full min-h-10 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100";
+export const btnCls = "inline-flex items-center justify-center gap-2 min-h-10 rounded-lg bg-blue-700 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-800 disabled:opacity-60";
+export const btnGhost = "inline-flex items-center justify-center gap-2 min-h-10 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-60";
+export const thCls = "bg-slate-50 px-4 py-2.5 text-start text-xs font-semibold text-slate-600";
 export const tdCls = "px-4 py-3 text-sm text-slate-700";

@@ -21,7 +21,7 @@ export function MonthCalendar({ code, month, first, last, days, late, holidays }
   const href = (n: number) => `/employees/${code}?m=${shiftMonth(month, n)}`;
 
   return (
-    <Card title={`Attendance calendar, ${monthLabel(month)}`} className="mt-6"
+    <Card title={`Attendance calendar, ${monthLabel(month)} (${first} to ${last})`} className="mt-6"
       action={<span className="flex gap-3 text-sm text-blue-700"><Link href={href(-1)}>‹ Previous</Link><Link href={href(1)}>Next ›</Link></span>}>
       <div className="grid grid-cols-7 gap-1 p-3 text-center text-xs">
         {["Sat", "Sun", "Mon", "Tue", "Wed", "Thu", "Fri"].map((d) => <div key={d} className="py-1 font-semibold text-slate-500">{d}</div>)}

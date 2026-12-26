@@ -47,12 +47,18 @@ export function khartoumTimestamp(date: string, time: string): string {
 export function dayStart(date: string) { return `${date}T00:00:00${OFFSET}`; }
 export function dayEnd(date: string) { return `${addDays(date, 1)}T00:00:00${OFFSET}`; }
 
-export function currentMonth(): string { return todayKhartoum().slice(0, 7); }
+/** A payroll month is named after the month it ends in: with start day 25, December is 25 Nov to 24 Dec. */
+export function periodOf(date: string, startDay = 1): string {
+  const month = date.slice(0, 7);
+  return startDay > 1 && Number(date.slice(8, 10)) >= startDay ? shiftMonth(month, 1) : month;
+}
+export function currentMonth(startDay = 1): string { return periodOf(todayKhartoum(), startDay); }
 export function isValidMonth(v: unknown): v is string { return typeof v === "string" && /^\d{4}-(0[1-9]|1[0-2])$/.test(v); }
-export function monthBounds(month: string): { first: string; last: string } {
-  const first = `${month}-01`;
-  const d = new Date(`${first}T00:00:00Z`);
-  d.setUTCMonth(d.getUTCMonth() + 1); d.setUTCDate(0);
+export function monthBounds(month: string, startDay = 1): { first: string; last: string } {
+  const day = String(startDay).padStart(2, "0");
+  const first = startDay > 1 ? `${shiftMonth(month, -1)}-${day}` : `${month}-01`;
+  const d = new Date(`${shiftMonth(first.slice(0, 7), 1)}-${day}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() - 1);
   return { first, last: d.toISOString().slice(0, 10) };
 }
 export function shiftMonth(month: string, n: number): string {

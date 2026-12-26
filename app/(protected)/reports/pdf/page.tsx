@@ -1,8 +1,9 @@
 import { requireUser } from "@/lib/auth";
+import { payrollStartDay } from "@/lib/payroll";
 import { createClient } from "@/lib/supabase/server";
 import { PageTitle } from "@/components/page-title";
 import { btnGhost, Denied, inputCls, QueryError } from "@/components/ui";
-import { addDays, fmtDate, fmtDateTime, fmtMinutes, fmtTime, isValidDate, monthBounds, todayKhartoum } from "@/lib/time";
+import { addDays, fmtDate, fmtDateTime, fmtMinutes, fmtTime, isValidDate, monthBounds, periodOf, todayKhartoum } from "@/lib/time";
 import { PrintButton } from "./print-button";
 
 const TYPES = { attendance: "Daily attendance (cutoff snapshot)", hours: "Daily working hours", week: "Weekly report", month: "Monthly report", year: "Annual report", custom: "Custom period report" } as const;
@@ -30,12 +31,13 @@ export default async function PdfReports({ searchParams }: { searchParams: Promi
   const type: Type = sp.type && sp.type in TYPES ? (sp.type as Type) : "attendance";
   const date = isValidDate(sp.date) ? sp.date : todayKhartoum();
 
+  const startDay = await payrollStartDay();
   let from = date, to = date;
   if (type === "week") {
     // Factory week: Saturday to Friday
     from = addDays(date, -((new Date(`${date}T00:00:00Z`).getUTCDay() + 1) % 7));
     to = addDays(from, 6);
-  } else if (type === "month") ({ first: from, last: to } = monthBounds(date.slice(0, 7)));
+  } else if (type === "month") ({ first: from, last: to } = monthBounds(periodOf(date, startDay), startDay));
   else if (type === "year") { from = `${date.slice(0, 4)}-01-01`; to = `${date.slice(0, 4)}-12-31`; }
   else if (type === "custom") to = isValidDate(sp.to) && sp.to >= date ? sp.to : date;
 

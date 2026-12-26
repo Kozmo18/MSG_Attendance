@@ -1,4 +1,5 @@
 "use client";
+import { T, useT } from "@/components/lang";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AlertTriangle, Camera, CheckCircle2, CloudOff, RefreshCw, X } from "lucide-react";
@@ -25,6 +26,7 @@ function isTransient(message: string, status?: number) {
 }
 
 export function ScanStation({ canClose }: { canClose: boolean }) {
+  const t = useT();
   const supabase = useMemo(() => createClient(), []);
   const [kind, setKind] = useState<Kind>("employee");
   const [code, setCode] = useState("");
@@ -189,16 +191,16 @@ export function ScanStation({ canClose }: { canClose: boolean }) {
         {(!online || pending > 0) && (
           <div role="status" className="flex items-center gap-2 rounded-lg border border-amber-300 bg-amber-50 px-4 py-2.5 text-sm text-amber-900">
             <CloudOff size={16} />{online ? "Sending" : "Offline."} {pending} scan{pending === 1 ? "" : "s"} waiting on this device.
-            {online && <button onClick={flush} className="ml-auto inline-flex items-center gap-1 font-semibold underline"><RefreshCw size={14} />Retry now</button>}
+            {online && <button onClick={flush} className="ms-auto inline-flex items-center gap-1 font-semibold underline"><RefreshCw size={14} /><T>Retry now</T></button>}
           </div>
         )}
-        {sessionExpired && <p role="alert" className="rounded-lg bg-red-50 px-4 py-2.5 text-sm text-red-800">Your session expired. Scans stay saved on this device. <a className="font-semibold underline" href="/login">Sign in again</a> to send them.</p>}
+        {sessionExpired && <p role="alert" className="rounded-lg bg-red-50 px-4 py-2.5 text-sm text-red-800"><T>Your session expired. Scans stay saved on this device.</T> <a className="font-semibold underline" href="/login"><T>Sign in again</T></a> to send them.</p>}
 
         <Card className="p-5">
           <div className="flex gap-1 rounded-lg bg-slate-100 p-1" role="group" aria-label="Card type">
             {KINDS.map((k) => (
               <button key={k.id} type="button" aria-pressed={kind === k.id} onClick={() => { setKind(k.id); inputRef.current?.focus(); }}
-                className={`flex-1 rounded-md px-3 py-2 text-sm font-medium ${kind === k.id ? "bg-white text-slate-900 shadow-sm" : "text-slate-500"}`}>{k.label}</button>
+                className={`flex-1 rounded-md px-3 py-2 text-sm font-medium ${kind === k.id ? "bg-white text-slate-900 shadow-sm" : "text-slate-500"}`}><T>{k.label}</T></button>
             ))}
           </div>
           <form onSubmit={submit} className="mt-4 space-y-3">
@@ -207,15 +209,15 @@ export function ScanStation({ canClose }: { canClose: boolean }) {
               className={`${inputCls} num py-4 text-2xl tracking-wide`} placeholder={kind === "employee" ? "E001" : kind === "visitor" ? "VIS-001" : "CON-001"} dir="ltr" />
             {showDetails && (
               <div className="grid gap-3 sm:grid-cols-2">
-                <label className="text-xs font-medium text-slate-600">Name<input value={name} onChange={(e) => setName(e.target.value)} dir="auto" className={inputCls} placeholder="Only for a new check-in" /></label>
-                <label className="text-xs font-medium text-slate-600">Company or organization<input value={org} onChange={(e) => setOrg(e.target.value)} dir="auto" className={inputCls} /></label>
+                <label className="text-xs font-medium text-slate-600"><T>Name</T><input value={name} onChange={(e) => setName(e.target.value)} dir="auto" className={inputCls} placeholder="Only for a new check-in" /></label>
+                <label className="text-xs font-medium text-slate-600"><T>Company or organization</T><input value={org} onChange={(e) => setOrg(e.target.value)} dir="auto" className={inputCls} /></label>
               </div>
             )}
             {kind === "contractor" && (
               <label className="flex items-center gap-2 text-sm text-slate-700"><input type="checkbox" checked={deactivate} onChange={(e) => setDeactivate(e.target.checked)} />If this scan is a checkout: final checkout, deactivate the card</label>
             )}
             <div className="grid grid-cols-2 gap-2">
-              <button className={`${btnCls} py-3`}>Scan</button>
+              <button className={`${btnCls} py-3`}><T>Scan</T></button>
               <button type="button" onClick={() => setCamera((c) => !c)} aria-pressed={camera} className={`${btnGhost} py-3`}><Camera size={16} />{camera ? "Close camera" : "Scan QR with camera"}</button>
             </div>
           </form>
@@ -228,10 +230,10 @@ export function ScanStation({ canClose }: { canClose: boolean }) {
             <p className="text-lg font-bold text-amber-950" dir="auto">{ask.name} <span className="num text-sm font-normal text-amber-800">{ask.code}</span></p>
             <p className="mt-1 text-sm text-amber-900">Last record: IN {fmtDateTime(ask.since)} ({Math.round(ask.hours)} hours ago). What is this scan?</p>
             <div className="mt-3 grid gap-2 sm:grid-cols-2">
-              <button className="rounded-lg bg-slate-800 px-4 py-3 text-sm font-semibold text-white" onClick={() => { const a = ask; setAsk(null); enqueue(a.code, "OUT"); }}>OUT: finishing a long or double shift</button>
-              <button className="rounded-lg bg-emerald-700 px-4 py-3 text-sm font-semibold text-white" onClick={() => { const a = ask; setAsk(null); enqueue(a.code, "IN"); }}>IN: new shift, forgot to sign out</button>
+              <button className="rounded-lg bg-slate-800 px-4 py-3 text-sm font-semibold text-white" onClick={() => { const a = ask; setAsk(null); enqueue(a.code, "OUT"); }}><T>OUT: finishing a long or double shift</T></button>
+              <button className="rounded-lg bg-emerald-700 px-4 py-3 text-sm font-semibold text-white" onClick={() => { const a = ask; setAsk(null); enqueue(a.code, "IN"); }}><T>IN: new shift, forgot to sign out</T></button>
             </div>
-            <button className="mt-2 text-xs text-amber-900 underline" onClick={() => { setAsk(null); inputRef.current?.focus(); }}>Cancel, do not record</button>
+            <button className="mt-2 text-xs text-amber-900 underline" onClick={() => { setAsk(null); inputRef.current?.focus(); }}><T>Cancel, do not record</T></button>
           </div>
         )}
 
@@ -243,24 +245,24 @@ export function ScanStation({ canClose }: { canClose: boolean }) {
         )}
 
         {failed.length > 0 && (
-          <Card title={`Not recorded (${failed.length})`}>
+          <Card title={`${t("Not recorded")} (${failed.length})`}>
             <ul className="divide-y divide-slate-100">
               {failed.map((f) => (
                 <li key={f.seq} className="flex items-center justify-between gap-3 px-5 py-3 text-sm">
                   <span><span className="num font-semibold">{f.code}</span> <span className="text-slate-500">at {fmtTime(f.scanned_at)}</span><br /><span className="text-red-700">{f.error}</span></span>
-                  <button className={btnGhost} onClick={async () => { await queue.remove(f.seq!); refreshQueue(); }} aria-label={`Dismiss ${f.code}`}><X size={14} />Dismiss</button>
+                  <button className={btnGhost} onClick={async () => { await queue.remove(f.seq!); refreshQueue(); }} aria-label={`Dismiss ${f.code}`}><X size={14} /><T>Dismiss</T></button>
                 </li>
               ))}
             </ul>
           </Card>
         )}
-        <label className="flex items-center gap-2 text-xs text-slate-500">Device name
+        <label className="flex items-center gap-2 text-xs text-slate-500"><T>Device name</T>
           <input value={device} onChange={(e) => { setDevice(e.target.value); localStorage.setItem("gate-device", e.target.value); }} className="w-32 rounded border border-slate-300 px-2 py-1 text-xs" /></label>
       </div>
 
       <div className="space-y-4">
-        <Card title={`On site now (${onSite.length})`}>
-          {onSite.length === 0 ? <Empty>Nobody is checked in.</Empty> : (
+        <Card title={`${t("On site now")} (${onSite.length})`}>
+          {onSite.length === 0 ? <Empty><T>Nobody is checked in.</T></Empty> : (
             <ul className="max-h-80 divide-y divide-slate-100 overflow-y-auto">
               {onSite.map((r) => (
                 <li key={`${r.kind}-${r.code}`} className="flex items-center justify-between px-5 py-2 text-sm">
@@ -273,7 +275,7 @@ export function ScanStation({ canClose }: { canClose: boolean }) {
         </Card>
 
         {forgot.length > 0 && (
-          <Card title={`No sign-out recorded (${forgot.length})`}>
+          <Card title={`${t("No sign-out recorded")} (${forgot.length})`}>
             <p className="px-5 pt-3 text-xs text-slate-500">IN more than {STALE_HOURS} hours ago with no OUT. Enter when they left so their day is calculated correctly.{canClose ? "" : " Ask the System Admin to close them."}</p>
             <ul className="divide-y divide-slate-100">
               {forgot.map((r) => <ForgotRow key={`${r.kind}-${r.code}`} r={r} canClose={canClose} onClose={closeSession} />)}
@@ -281,8 +283,8 @@ export function ScanStation({ canClose }: { canClose: boolean }) {
           </Card>
         )}
 
-        <Card title="This session">
-          {recent.length === 0 ? <Empty>No scans yet.</Empty> : (
+        <Card title={t("This session")}>
+          {recent.length === 0 ? <Empty><T>No scans yet.</T></Empty> : (
             <ul className="divide-y divide-slate-100">
               {recent.map((r, i) => (
                 <li key={i} className="flex justify-between px-5 py-2 text-sm"><span dir="auto" className={r.tone === "error" ? "text-red-700" : "text-slate-700"}>{r.text}</span><span className="num text-slate-400">{fmtTime(r.at)}</span></li>
@@ -310,7 +312,7 @@ function ForgotRow({ r, canClose, onClose }: { r: Inside; canClose: boolean; onC
       {canClose && (
         <div className="mt-2 flex flex-wrap items-center gap-2">
           <input type="datetime-local" value={when} onChange={(e) => setWhen(e.target.value)} aria-label={`Date and time ${r.name} left`} className="rounded-lg border border-slate-300 px-2 py-1.5 text-sm" />
-          <button disabled={busy} className={btnGhost} onClick={async () => { setBusy(true); setErr(await onClose(r, when)); setBusy(false); }}>Record OUT</button>
+          <button disabled={busy} className={btnGhost} onClick={async () => { setBusy(true); setErr(await onClose(r, when)); setBusy(false); }}><T>Record OUT</T></button>
         </div>
       )}
       {err && <p role="alert" className="mt-1 text-xs text-red-700">{err}</p>}

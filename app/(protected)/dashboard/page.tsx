@@ -1,8 +1,10 @@
+import { getT } from "@/lib/i18n-server";
 import { requireUser } from "@/lib/auth";
+import { payrollStartDay } from "@/lib/payroll";
 import { createClient } from "@/lib/supabase/server";
 import { PageTitle } from "@/components/page-title";
 import { Card, Empty, QueryError, Stat, StatusBadge } from "@/components/ui";
-import { addDays, dayNumber, fmtDateTime, fmtMinutes, fmtTime, isFriday, isStale, paidMinutes, shortDay, todayKhartoum } from "@/lib/time";
+import { addDays, dayNumber, fmtDateTime, fmtMinutes, fmtTime, isFriday, isStale, paidMinutes, shortDay, todayKhartoum, monthBounds, periodOf } from "@/lib/time";
 import { Donut, HBars, StackedBars, STATUS_COLORS } from "@/components/charts";
 import type { AttendanceStatus } from "@/lib/types";
 import Link from "next/link";
@@ -16,13 +18,14 @@ export default async function DashboardPage() {
   if (role === "gatekeeper") {
     const { data, error } = await supabase.from("inside_now").select("code,kind,name,since").order("since", { ascending: false });
     const list = data ?? [];
+    const t = await getT();
     const groups = [
-      { title: "Inside now", rows: list.filter((r) => !isStale(r.since)), empty: "Nobody is inside." },
-      { title: "No sign-out recorded", rows: list.filter((r) => isStale(r.since)), empty: "" },
+      { title: t("Inside now"), rows: list.filter((r) => !isStale(r.since)), empty: t("Nobody is inside.") },
+      { title: t("No sign-out recorded"), rows: list.filter((r) => isStale(r.since)), empty: "" },
     ];
     return (
       <>
-        <PageTitle title="Inside now" description={`${groups[0].rows.length} on site`} />
+        <PageTitle title={t("Inside now")} description={`${groups[0].rows.length} ${t("on site")}`} />
         {error && <QueryError message={error.message} />}
         <div className="space-y-6">
           {groups.filter((g) => g.rows.length > 0 || g.empty).map((g) => (
@@ -31,8 +34,8 @@ export default async function DashboardPage() {
                 <ul className="divide-y divide-slate-100">
                   {g.rows.map((r) => (
                     <li key={`${r.kind}-${r.code}`} className="flex items-center justify-between gap-3 px-5 py-3 text-sm">
-                      <span><span dir="auto" className="font-medium text-slate-800">{r.name}</span><span className="ml-2 text-xs text-slate-400">{r.kind}</span></span>
-                      <span className="num whitespace-nowrap text-slate-600">since {fmtDateTime(r.since)}</span>
+                      <span><span dir="auto" className="font-medium text-slate-800">{r.name}</span><span className="ml-2 text-xs text-slate-400">{t(r.kind)}</span></span>
+                      <span className="num whitespace-nowrap text-slate-600">{t("since")} {fmtDateTime(r.since)}</span>
                     </li>
                   ))}
                 </ul>
@@ -47,7 +50,8 @@ export default async function DashboardPage() {
   const canSeeGate = role !== "supervisor";
 
   const weekStart = addDays(today, -6);
-  const monthStart = `${today.slice(0, 7)}-01`;
+  const startDay = await payrollStartDay();
+  const monthStart = monthBounds(periodOf(today, startDay), startDay).first;
   const [emp, daily, inside, pending, pendingCorr, week, month] = await Promise.all([
     supabase.from("employees").select("code", { count: "exact", head: true }).eq("active", true),
     supabase.from("attendance_daily").select("employee_code,attendance_status,first_in,last_out,overtime_minutes,overtime_rate_multiplier,employees(name)").eq("work_date", today),
@@ -105,23 +109,12 @@ export default async function DashboardPage() {
 
   return (
     <>
-      <PageTitle title="Overview" description={isFriday(today) ? "Friday: all attendance counts as overtime; no absences are generated." : "Today at the factory."} />
+      <PageTitle title="Home" description={isFriday(today) ? "Friday: all attendance counts as overtime; no absences are generated." : "Today at the factory."} />
       {err && <QueryError message={err} />}
       <div className="mb-4 flex flex-wrap gap-2">
         {actions.map((a) => <Link key={a.href} href={a.href} className="rounded-full border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:border-blue-600 hover:text-blue-700">{a.label}</Link>)}
       </div>
-      <div className="mb-6 grid gap-6 lg:grid-cols-2">
-        {lists.map((l) => (
-          <Card key={l.title} title={`${l.title} (${l.rows.length})`}>
-            {l.rows.length === 0 ? <Empty>{l.empty}</Empty> : (
-              <ul className="max-h-56 divide-y divide-slate-100 overflow-y-auto">
-                {l.rows.map((r) => <li key={r.key} className="flex justify-between gap-3 px-5 py-2.5 text-sm"><span dir="auto" className="font-medium text-slate-800">{r.name}</span><span className="num text-slate-500">{r.note}</span></li>)}
-              </ul>
-            )}
-          </Card>
-        ))}
-      </div>
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
         {canSeeGate && <Stat label="Inside now" value={insideRows.length} hint="Employees, visitors and contractors on site" />}
         <Stat label="Present today" value={count("present")} hint={`of ${emp.count ?? "—"} active employees`} />
         <Stat label="Need review" value={count("incomplete")} hint="Incomplete scan sequences" />
@@ -130,7 +123,7 @@ export default async function DashboardPage() {
 
       {typeof pending.count === "number" && pending.count > 0 && (
         <Link href="/leave" className="mt-4 block rounded-xl border border-amber-200 bg-amber-50 px-5 py-3 text-sm font-medium text-amber-900">
-          {pending.count} holiday request{pending.count === 1 ? "" : "s"} waiting for review
+          {pending.count} leave request{pending.count === 1 ? "" : "s"} waiting for review
         </Link>
       )}
 
@@ -154,40 +147,17 @@ export default async function DashboardPage() {
         </Link>
       )}
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-[2fr_1fr]">
-        <Card title="Attendance, last 7 days">
-          <div className="p-5">
-            {weekRows.length === 0 ? <Empty>No attendance records in the last 7 days.</Empty> : (
-              <StackedBars ariaLabel="Employees per day by attendance status, last 7 days" unit="" maxLabels={7}
-                data={weekBars}
-                series={[
-                  { key: "present", label: "Present", color: STATUS_COLORS.present },
-                  { key: "incomplete", label: "Incomplete", color: STATUS_COLORS.incomplete },
-                  { key: "absent", label: "Absent", color: STATUS_COLORS.absent },
-                  { key: "leave", label: "On leave", color: STATUS_COLORS.holiday },
-                ]} />
+      <div className="mt-4 grid gap-6 lg:grid-cols-2">
+        {lists.map((l) => (
+          <Card key={l.title} title={`${l.title} (${l.rows.length})`}>
+            {l.rows.length === 0 ? <Empty>{l.empty}</Empty> : (
+              <ul className="max-h-56 divide-y divide-slate-100 overflow-y-auto">
+                {l.rows.map((r) => <li key={r.key} className="flex justify-between gap-3 px-5 py-2.5 text-sm"><span dir="auto" className="font-medium text-slate-800">{r.name}</span><span className="num text-slate-500">{r.note}</span></li>)}
+              </ul>
             )}
-          </div>
-        </Card>
-        <Card title="Today">
-          <Donut ariaLabel="Today's attendance by status" centerLabel="employees" slices={[
-            { label: "Present", value: count("present"), color: STATUS_COLORS.present },
-            { label: "Incomplete", value: count("incomplete"), color: STATUS_COLORS.incomplete },
-            { label: "Absent", value: count("absent"), color: STATUS_COLORS.absent },
-            { label: "On leave", value: count("sick_leave") + count("holiday"), color: STATUS_COLORS.holiday },
-            { label: "No record yet", value: Math.max(0, (emp.count ?? 0) - rows.length), color: STATUS_COLORS.none },
-          ]} />
-        </Card>
+          </Card>
+        ))}
       </div>
-
-      <Card title="Paid overtime this month, top employees (hours)" className="mt-6">
-        <div className="p-5">
-          {topOt.length === 0 ? <Empty>No overtime recorded this month.</Empty> : (
-            <HBars ariaLabel="Paid overtime hours per employee this month" unit=" h" rows={topOt} series={[{ key: "paid", label: "Paid overtime hours", color: STATUS_COLORS.overtime }]} />
-          )}
-        </div>
-      </Card>
-
       <div className="mt-6 grid gap-6 lg:grid-cols-2">
         {canSeeGate && (
           <Card title="On site now">
@@ -216,6 +186,43 @@ export default async function DashboardPage() {
           )}
         </Card>
       </div>
+      <details className="mt-6">
+        <summary className="cursor-pointer rounded-2xl border border-slate-200 bg-white px-5 py-3 text-sm font-semibold text-slate-800 shadow-sm">Charts and trends</summary>
+      <div className="mt-6 grid gap-6 lg:grid-cols-[2fr_1fr]">
+        <Card title="Attendance, last 7 days">
+          <div className="p-5">
+            {weekRows.length === 0 ? <Empty>No attendance records in the last 7 days.</Empty> : (
+              <StackedBars ariaLabel="Employees per day by attendance status, last 7 days" unit="" maxLabels={7}
+                data={weekBars}
+                series={[
+                  { key: "present", label: "Present", color: STATUS_COLORS.present },
+                  { key: "incomplete", label: "Incomplete", color: STATUS_COLORS.incomplete },
+                  { key: "absent", label: "Absent", color: STATUS_COLORS.absent },
+                  { key: "leave", label: "On leave", color: STATUS_COLORS.holiday },
+                ]} />
+            )}
+          </div>
+        </Card>
+        <Card title="Today">
+          <Donut ariaLabel="Today's attendance by status" centerLabel="employees" slices={[
+            { label: "Present", value: count("present"), color: STATUS_COLORS.present },
+            { label: "Incomplete", value: count("incomplete"), color: STATUS_COLORS.incomplete },
+            { label: "Absent", value: count("absent"), color: STATUS_COLORS.absent },
+            { label: "On leave", value: count("sick_leave") + count("holiday"), color: STATUS_COLORS.holiday },
+            { label: "No record yet", value: Math.max(0, (emp.count ?? 0) - rows.length), color: STATUS_COLORS.none },
+          ]} />
+        </Card>
+      </div>
+
+      <Card title="Paid overtime this pay period, top employees (hours)" className="mt-6">
+        <div className="p-5">
+          {topOt.length === 0 ? <Empty>No overtime recorded this pay period.</Empty> : (
+            <HBars ariaLabel="Paid overtime hours per employee this pay period" unit=" h" rows={topOt} series={[{ key: "paid", label: "Paid overtime hours", color: STATUS_COLORS.overtime }]} />
+          )}
+        </div>
+      </Card>
+
+      </details>
     </>
   );
 }

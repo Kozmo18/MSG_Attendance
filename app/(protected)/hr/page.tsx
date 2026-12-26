@@ -1,9 +1,10 @@
 import Link from "next/link";
 import { requireUser } from "@/lib/auth";
+import { payrollStartDay } from "@/lib/payroll";
 import { createClient } from "@/lib/supabase/server";
 import { PageTitle } from "@/components/page-title";
 import { btnGhost, Card, Denied, Empty, inputCls, QueryError, Stat, tdCls, thCls } from "@/components/ui";
-import { fmtMinutes, isValidDate, todayKhartoum } from "@/lib/time";
+import { fmtMinutes, isValidDate, monthBounds, periodOf, todayKhartoum } from "@/lib/time";
 
 type Summary = { employee_code: string; employee_name: string; position_name: string; days_present: number; days_late: number; days_absent: number; worked_minutes: number; regular_minutes: number; overtime_minutes: number };
 
@@ -12,8 +13,9 @@ export default async function HrDashboard({ searchParams }: { searchParams: Prom
   if (!["system_admin", "hr_admin"].includes(role)) return <Denied what="the HR dashboard" />;
   const sp = await searchParams;
   const today = todayKhartoum();
+  const startDay = await payrollStartDay();
   const to = isValidDate(sp.to) ? sp.to : today;
-  const from = isValidDate(sp.from) && sp.from <= to ? sp.from : `${to.slice(0, 7)}-01`;
+  const from = isValidDate(sp.from) && sp.from <= to ? sp.from : monthBounds(periodOf(to, startDay), startDay).first;
   const position = sp.position ?? "";
 
   const supabase = await createClient();

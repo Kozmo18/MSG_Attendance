@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { requireUser } from "@/lib/auth";
+import { payrollStartDay } from "@/lib/payroll";
 import { createClient } from "@/lib/supabase/server";
 import { PageTitle } from "@/components/page-title";
 import { btnGhost, Card, Denied, Empty, QueryError, Stat, StatusBadge, tdCls, thCls } from "@/components/ui";
@@ -14,8 +15,9 @@ export default async function EmployeeProfile({ params, searchParams }: { params
   if (role === "gatekeeper") return <Denied what="employee profiles" />;
   const code = decodeURIComponent((await params).code).toUpperCase();
   const sp = await searchParams;
-  const month = isValidMonth(sp.m) ? sp.m : currentMonth();
-  const { first, last } = monthBounds(month);
+  const startDay = await payrollStartDay();
+  const month = isValidMonth(sp.m) ? sp.m : currentMonth(startDay);
+  const { first, last } = monthBounds(month, startDay);
   const year = todayKhartoum().slice(0, 4);
   const isHr = ["system_admin", "hr_admin"].includes(role);
 

@@ -1,4 +1,5 @@
 import { requireUser } from "@/lib/auth";
+import { payrollStartDay } from "@/lib/payroll";
 import { createClient } from "@/lib/supabase/server";
 import { PageTitle } from "@/components/page-title";
 import { btnGhost, Card, Denied, Empty, inputCls, QueryError, StatusBadge, tdCls, thCls } from "@/components/ui";
@@ -19,8 +20,9 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
   if (role === "gatekeeper") return <Denied what="reports" />;
   const sp = await searchParams;
   const today = todayKhartoum();
-  const month = isValidMonth(sp.m) ? sp.m : currentMonth();
-  const { first: from, last: to } = monthBounds(month);
+  const startDay = await payrollStartDay();
+  const month = isValidMonth(sp.m) ? sp.m : currentMonth(startDay);
+  const { first: from, last: to } = monthBounds(month, startDay);
   const emp = sp.emp ?? "";
   const friday = isValidDate(sp.friday) && isFriday(sp.friday) ? sp.friday : lastFriday(today);
 
@@ -90,10 +92,10 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
         </Card>
       </div>
 
-      <Card title={`Summary, ${monthLabel(month)}`} action={<CsvButton filename={`attendance_${month}${emp ? `_${emp}` : ""}.csv`} header={["Code", "Name", "Present", "Incomplete", "Absent", "Sick leave", "Holiday", "Regular hours", "Overtime hours (1.5x)", "Friday overtime hours (2x)", "Paid overtime hours"]} rows={csvRows} />}>
+      <Card title={`Summary, ${monthLabel(month)} (${from} to ${to})`} action={<CsvButton filename={`attendance_${month}${emp ? `_${emp}` : ""}.csv`} header={["Code", "Name", "Present", "Incomplete", "Absent", "Sick leave", "Holiday", "Regular hours", "Overtime hours (1.5x)", "Friday overtime hours (2x)", "Paid overtime hours"]} rows={csvRows} />}>
         <form className="flex flex-wrap items-end gap-2 border-b border-slate-100 p-4">
           <Link className={btnGhost} href={`/reports?m=${shiftMonth(month, -1)}${emp ? `&emp=${emp}` : ""}`} aria-label="Previous month">‹</Link>
-          <label className="text-xs font-medium text-slate-600">Month<input type="month" name="m" defaultValue={month} max={currentMonth()} className={inputCls} /></label>
+          <label className="text-xs font-medium text-slate-600">Month<input type="month" name="m" defaultValue={month} max={currentMonth(startDay)} className={inputCls} /></label>
           <label className="text-xs font-medium text-slate-600">Employee
             <select name="emp" defaultValue={emp} className={inputCls}><option value="">All employees</option>{fullRoster.map((e) => <option key={e.code} value={e.code}>{e.name} ({e.code})</option>)}</select></label>
           <button className={btnGhost}>Apply</button>

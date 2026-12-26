@@ -20,6 +20,9 @@ export default async function EmployeesPage({ searchParams }: { searchParams: Pr
   const term = q.trim().replace(/[%,()]/g, "");
   if (term) query = query.or(`name.ilike.%${term}%,code.ilike.%${term}%`);
   const [{ data, error }, teamsRes] = await Promise.all([query, supabase.from("teams").select("id,name").eq("active", true)]);
+  // Suggestions for the add form: every position already in use, plus the usual three.
+  const used = await supabase.from("employees").select("role");
+  const positions = [...new Set(["Worker", "Operator", "Engineer", ...(used.data ?? []).map((e) => e.role as string)])].filter(Boolean).sort();
   const rows = (data ?? []) as unknown as Row[];
   const teams = teamsRes.data ?? [];
 
@@ -72,7 +75,7 @@ export default async function EmployeesPage({ searchParams }: { searchParams: Pr
             </div>
           )}
         </Card>
-        {canManage && <AddEmployeeForm teams={teams} />}
+        {canManage && <AddEmployeeForm teams={teams} positions={positions} />}
       </div>
     </>
   );

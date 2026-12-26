@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { requireUser } from "@/lib/auth";
+import { payrollStartDay } from "@/lib/payroll";
 import { createClient } from "@/lib/supabase/server";
 import { PageTitle } from "@/components/page-title";
 import { btnGhost, Card, Denied, Empty, inputCls, QueryError, Stat, tdCls, thCls } from "@/components/ui";
@@ -12,9 +13,10 @@ export default async function OvertimePage({ searchParams }: { searchParams: Pro
   const { role } = await requireUser();
   if (role === "gatekeeper") return <Denied what="reports" />;
   const sp = await searchParams;
-  const month = isValidMonth(sp.m) ? sp.m : currentMonth();
+  const startDay = await payrollStartDay();
+  const month = isValidMonth(sp.m) ? sp.m : currentMonth(startDay);
   const emp = sp.emp ?? "";
-  const { first, last } = monthBounds(month);
+  const { first, last } = monthBounds(month, startDay);
 
   const supabase = await createClient();
   let q = supabase.from("attendance_daily").select("*").gte("work_date", first).lte("work_date", last).gt("overtime_minutes", 0).order("work_date", { ascending: false }).range(0, 9999);
@@ -45,12 +47,12 @@ export default async function OvertimePage({ searchParams }: { searchParams: Pro
 
   return (
     <>
-      <PageTitle title="Overtime report" description={`${monthLabel(month)}. Overtime above 8 h is paid at 1.5×; Friday and official holiday hours at 2×.`} />
+      <PageTitle title="Overtime report" description={`${monthLabel(month)} (${fmtDate(first)} to ${fmtDate(last)}). Overtime above 8 h is paid at 1.5×; Friday and official holiday hours at 2×.`} />
       {error && <QueryError message={error} />}
 
       <form className="mb-5 flex flex-wrap items-end gap-2">
         <Link className={btnGhost} href={`/reports/overtime?m=${shiftMonth(month, -1)}${emp ? `&emp=${emp}` : ""}`} aria-label="Previous month">‹</Link>
-        <label className="text-xs font-medium text-slate-600">Month<input type="month" name="m" defaultValue={month} max={currentMonth()} className={inputCls} /></label>
+        <label className="text-xs font-medium text-slate-600">Month<input type="month" name="m" defaultValue={month} max={currentMonth(startDay)} className={inputCls} /></label>
         <label className="text-xs font-medium text-slate-600">Employee
           <select name="emp" defaultValue={emp} className={inputCls}><option value="">All employees</option>{(emps.data ?? []).map((e) => <option key={e.code} value={e.code}>{e.name} ({e.code})</option>)}</select></label>
         <button className={btnGhost}>Apply</button>

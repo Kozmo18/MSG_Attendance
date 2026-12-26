@@ -1,3 +1,4 @@
+import { getT } from "@/lib/i18n-server";
 import { requireUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { PageTitle } from "@/components/page-title";
@@ -13,6 +14,7 @@ export default async function SupervisorPage({ searchParams }: { searchParams: P
   const q = (await searchParams).date;
   const date = isValidDate(q) ? q : todayKhartoum();
   const supabase = await createClient();
+  const t = await getT();
 
   const [emps, night, exceptions, daily, mine] = await Promise.all([
     supabase.from("employees").select("code,name").eq("active", true).order("code"),
@@ -47,26 +49,26 @@ export default async function SupervisorPage({ searchParams }: { searchParams: P
 
   return (
     <>
-      <PageTitle title="My team" description={`${fmtDate(date)}. Night list closes 08:00. Requests close 08:00 (day) and 20:00 (night).`}>
+      <PageTitle title={t("My team")} description={`${fmtDate(date)}. ${t("Night list closes 08:00. Requests close 08:00 (day) and 20:00 (night).")}`}>
         <form className="flex gap-2">
           <input type="date" name="date" defaultValue={date} aria-label="Date" className={inputCls} />
-          <button type="submit" className={btnGhost}>Show</button>
+          <button type="submit" className={btnGhost}>{t("Show")}</button>
         </form>
       </PageTitle>
       {error && <QueryError message={error.message} />}
 
       <div className="grid gap-6 lg:grid-cols-[1fr_340px]">
         <div className="space-y-6">
-          <Card title={`Team (${team.length}), ${onNight.size} on night`}>
-            {team.length === 0 ? <Empty>No employees in your team.</Empty> : (
+          <Card title={`${t("Team")} (${team.length}), ${onNight.size} ${t("on night")}`}>
+            {team.length === 0 ? <Empty>{t("No employees in your team.")}</Empty> : (
               <ul className="divide-y divide-slate-100">
                 {team.map((e) => (
                   <li key={e.code} className="flex items-center justify-between gap-3 px-5 py-3">
                     <div className="min-w-0">
                       <p dir="auto" className="truncate text-sm font-medium text-slate-800">{e.name}</p>
                       <p className="num text-xs text-slate-500">
-                        {e.code}, {onNight.has(e.code) ? "night" : "day"}, {firstIn.get(e.code) ? `in ${fmtTime(firstIn.get(e.code))}` : "not in"}
-                        {isLate(e.code) && <span className="ml-2 font-semibold text-amber-700">Late</span>}
+                        {e.code}, {t(onNight.has(e.code) ? "night" : "day")}, {firstIn.get(e.code) ? `${t("in")} ${fmtTime(firstIn.get(e.code))}` : t("not in")}
+                        {isLate(e.code) && <span className="ml-2 font-semibold text-amber-700">{t("Late")}</span>}
                       </p>
                     </div>
                     <NightToggle date={date} code={e.code} onList={onNight.has(e.code)} disabled={nightListClosed} />
@@ -75,12 +77,12 @@ export default async function SupervisorPage({ searchParams }: { searchParams: P
               </ul>
             )}
           </Card>
-          <Card title="Requests for this date">
-            {(exceptions.data ?? []).length === 0 ? <Empty>No requests.</Empty> : (
+          <Card title={t("Requests for this date")}>
+            {(exceptions.data ?? []).length === 0 ? <Empty>{t("No requests.")}</Empty> : (
               <ul className="divide-y divide-slate-100">
                 {(exceptions.data ?? []).map((x) => (
                   <li key={x.id} className="px-5 py-3 text-sm text-slate-700">
-                    <span dir="auto" className="font-medium">{names.get(x.employee_code) ?? x.employee_code}</span>: {LABEL[x.kind]}{x.expected_time ? ` (${x.expected_time.slice(0, 5)})` : ""}
+                    <span dir="auto" className="font-medium">{names.get(x.employee_code) ?? x.employee_code}</span>: {t(LABEL[x.kind])}{x.expected_time ? ` (${x.expected_time.slice(0, 5)})` : ""}
                     <p className="text-slate-500">{x.reason}</p>
                   </li>
                 ))}
@@ -88,7 +90,7 @@ export default async function SupervisorPage({ searchParams }: { searchParams: P
             )}
           </Card>
         </div>
-        {open.length > 0 ? <ExceptionForm date={date} options={open} /> : <Card title="Send a request" className="h-fit"><Empty>The deadline for this date has passed.</Empty></Card>}
+        {open.length > 0 ? <ExceptionForm date={date} options={open} /> : <Card title={t("Send a request")} className="h-fit"><Empty>{t("The deadline for this date has passed.")}</Empty></Card>}
       </div>
     </>
   );
